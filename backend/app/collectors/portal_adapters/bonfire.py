@@ -263,3 +263,147 @@ def inspect_page_access(page, response):
         return "http_error", f"HTTP {status}"
 
     return "reachable", "Rendered HTML page accessible"
+
+class BonfireAdapter(PortalAdapter):
+    """Inspects public Euna Bonfire opportunities"""
+
+    provider = "euna_bonfire"
+
+    def inspect(
+            self,
+            url: str,
+            solicitation_number: str | None = None,
+            solicitation_title: str | None = None,
+    ) -> PortalInspection:
+
+        destination_url = None
+        project = None
+        match_method = None
+
+        try:
+            if not is_bonfire_url(url):
+                raise ValueError("Unsupported Bonfire URL")
+
+            validate_public_url(url)
+
+            listing_url = get_listing_url(url)
+
+            validate_public_url(listing_url)
+
+            with browser_page() as page:
+                response = page.goto(
+                    listing_url,
+                    wait_until="document loaded",
+                )
+
+                destination_url = page.url
+
+                access_status, evidence = self.inspect(
+                    page,
+                    response,
+                )
+
+                if access_status != "reachable":
+                    return PortalInspection(
+                        provider=self.provider,
+                        source_url=url,
+                        destination_url=destination_url,
+                        access_status=access_status,
+                        access_evidence=evidence,
+                    )
+
+                page.get_by_role(
+                    "link",
+                    name="View Opportunity",
+                    exact=True,
+                ).first.wait_for(
+                    state="visible",
+                    timeout=10000,
+                )
+
+                opportunities = extract_opportunities(page)
+
+                project, match_method = match_opportunity(
+                    opportunities,
+                    solicitation_number,
+                    solicitation_title,
+                )
+
+                if project is None:
+                    return PortalInspection(
+                        provider=self.provider,
+                        source_url=url,
+                        destination_url=destination_url,
+                        access_status="unresolved",
+                        project_match_method=match_method,
+                        access_evidence=(
+                            "No unique matching opportunity "
+                            "in visible public listing"
+                        ),
+                    )
+
+                source_project_id = get_project_id(url)
+
+                if (
+                    source_project_id is not None
+                    and source_project_id
+                    != get_project_id(project.url)
+                ):
+                    return PortalInspection(
+                        provider=self.provider,
+                        source_url=url,
+                        destination_url=destination_url,
+                        access_status="unresolved",
+                        access_evidence=(
+                            "Source project identifier "
+                            "conflicts with listing match"
+                        ),
+                    )
+
+                validate_public_url(project.url)
+
+                response = page.goto(
+                    project.url,
+                    wait_until="domcontentloaded",
+                )
+
+                destination_url = page.url
+
+                access_status, evidence = inspect_page_access(
+                    page,
+                    response,
+                )
+
+                document_status = (
+                    "not_verified"
+                    if access_status == "reachable"
+                    else "not_accessible"
+                )
+
+                return PortalInspection(
+                    provider=self.provider,
+                    source_url=url,
+                    destination_url=destination_url,
+                    access_status=access_status,
+                    project_url=project.url,
+                    project_title=project.title,
+                    project_number=project.reference_number,
+                    project_match_method=match_method,
+                    document_status=document_status,
+                    access_evidence=evidence,
+                )
+
+        except (PlaywrightError, OSError, ValueError) as exc:
+            return PortalInspection(
+                provider=self.provider,
+                source_url=url,
+                destination_url=destination_url,
+                access_status="check_failed",
+                project_url=project.url if project else None,
+                project_title=project.title if project else None,
+                project_number=(
+                    project.reference_number if project else None
+                ),
+                project_match_method=match_method,
+                error_message=str(exc)[:1000],
+            )
