@@ -293,12 +293,12 @@ class BonfireAdapter(PortalAdapter):
             with browser_page() as page:
                 response = page.goto(
                     listing_url,
-                    wait_until="document loaded",
+                    wait_until="domcontentloaded",
                 )
 
                 destination_url = page.url
 
-                access_status, evidence = self.inspect(
+                access_status, evidence = inspect_page_access(
                     page,
                     response,
                 )

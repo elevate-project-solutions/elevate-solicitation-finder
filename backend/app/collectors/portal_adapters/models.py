@@ -31,5 +31,5 @@ class PortalInspection:
     access_evidence: str | None = None
     error_message: str | None = None
 
-    project_match_method: str | None
+    project_match_method: str | None = None
     document_status: str = "not_checked"
