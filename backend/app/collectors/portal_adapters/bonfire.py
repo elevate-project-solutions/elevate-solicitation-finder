@@ -234,3 +234,32 @@ def extract_opportunities(page) -> list[PortalOpportunity]:
             ] = opportunity
 
     return list(opportunities.values())
+
+def inspect_page_access(page, response):
+    """Classifies access to a rendered Bonfire page"""
+
+    status = response.status if response else None
+
+    title = page.title()
+    body = page.locator("body").inner_text()
+
+    restriction = detect_access_restriction(
+        page.url,
+        title,
+        body,
+        status,
+    )
+
+    if restriction:
+        return restriction
+
+    if status in (404, 410):
+        return "unavailable", f"HTTP {status}"
+
+    if status is None:
+        return "unknown", "No navigation response"
+
+    if not 200 <= status < 300:
+        return "http_error", f"HTTP {status}"
+
+    return "reachable", "Rendered HTML page accessible"
