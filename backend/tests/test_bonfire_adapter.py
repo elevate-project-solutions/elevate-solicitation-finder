@@ -1,4 +1,6 @@
 import pytest
+from contextlib import contextmanager
+from unittest.mock import MagicMock
 
 from app.collectors.portal_adapters.bonfire import (
     detect_access_restriction,
@@ -11,6 +13,7 @@ from app.collectors.portal_adapters.bonfire import (
 from app.collectors.portal_adapters.models import PortalOpportunity
 from app.collectors.portal_adapters.registry import get_adapter
 from app.collectors.portal_adapters.browser import is_bonfire_url
+from app.collectors.portal_adapters import bonfire
 
 @pytest.mark.parametrize(
     "url,title,body,status,expected",
@@ -238,3 +241,69 @@ def test_registry_rejects_unsupported_provider():
 )
 def test_bonfire_url_validation(url, expected):
     assert is_bonfire_url(url) == expected
+
+def test_adapter_preserves_restricted_project(
+    monkeypatch,
+    opportunities,
+):
+    page = MagicMock()
+
+    listing_url = (
+        "https://txdot.bonfirehub.com"
+        "/portal/?tab=openOpportunities"
+    )
+
+    project_url = opportunities[0].url
+
+    def navigate(url, **kwargs):
+        page.url = url
+        return MagicMock()
+
+    page.goto.side_effect = navigate
+
+    @contextmanager
+    def fake_browser_page():
+        yield page
+
+    access_check = MagicMock(
+        side_effect=[
+            ("reachable", "Public listing"),
+            ("bot_protection", "Security verification"),
+        ]
+    )
+
+    monkeypatch.setattr(
+        bonfire,
+        "browser_page",
+        fake_browser_page,
+    )
+
+    monkeypatch.setattr(
+        bonfire,
+        "validate_public_url",
+        MagicMock(),
+    )
+
+    monkeypatch.setattr(
+        bonfire,
+        "inspect_page_access",
+        access_check,
+    )
+
+    monkeypatch.setattr(
+        bonfire,
+        "extract_opportunities",
+        lambda page: opportunities,
+    )
+
+    result = bonfire.BonfireAdapter().inspect(
+        listing_url,
+        solicitation_number=opportunities[0].reference_number,
+    )
+
+    assert result.access_status == "bot_protection"
+    assert result.project_url == project_url
+    assert result.document_status == "not_accessible"
+    assert result.project_match_method == "reference_number"
+    assert result.documents == []
+    assert page.goto.call_count == 2
