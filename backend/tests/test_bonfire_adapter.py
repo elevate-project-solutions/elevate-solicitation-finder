@@ -184,3 +184,29 @@ def test_empty_opportunity_listing():
 
     assert result is None
     assert method == "reference_number_not_found"
+
+@pytest.make.parametrize(
+    "path,expected",
+    [
+        ("/opportunities/263845", "263845"),
+        ("/projects/263845/details", "263845"),
+        ("/portal/", None),
+        ("/login", None),
+        ("/opportunities/invalid", None),
+    ],
+)
+def test_get_project_id(path, expected):
+    url = f"https://txdot.bonfirehub.com{path}"
+
+    assert get_project_id(url) == expected
+
+def test_get_listing_url():
+    url = (
+        "https://txdot.bonfirehub.com"
+        "/opportunities/263845"
+    )
+
+    assert get_listing_url(url) == (
+        "https://txdot.bonfirehub.com"
+        "/portal/?tab=openOpportunities"
+    )
