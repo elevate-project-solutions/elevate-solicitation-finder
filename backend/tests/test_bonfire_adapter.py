@@ -3,6 +3,13 @@ import pytest
 from app.collectors.portal_adapters.bonfire import (
     detect_access_restriction,
 )
+from app.collectors.portal_adapters.bonfire import (
+    get_listing_url,
+    get_project_id,
+    match_opportunity,
+)
+from app.collectors.portal_adapters.models import PortalOpportunity
+from app.collectors.portal_adapters.registry import get_adapter
 
 @pytest.mark.parametrize(
     "url,title,body,status,expected",
@@ -70,3 +77,110 @@ def test_detect_access_restriction(
     else:
         assert result is not None
         assert result[0] == expected
+
+@pytest.fixture
+def opportunities():
+    return [
+        PortalOpportunity(
+            reference_number="60130000103114",
+            title="Plumbing Maintenance - FTW",
+            url=(
+                "https://txdot.bonfirehub.com"
+                "/opportunities/263845"
+            ),
+        ),
+        PortalOpportunity(
+            reference_number="601320000071816",
+            title="Plumbing Maintenance - SAT",
+            url=(
+                "https://txdot.bonfirehub.com"
+                "/opportunities/263846"
+            ),
+        ),
+    ]
+
+def test_matches_reference_number(opportunities):
+    result, method = match_opportunity(
+        opportunities,
+        solicitation_number="60130000103114",
+    )
+
+    assert result == opportunities[0]
+    assert method == "reference_number"
+
+def test_matches_normalized_title(opportunities):
+    result, method = match_opportunity(
+        opportunities,
+        solicitation_title=" PLUMBING Maintenance - FTW ",
+    )
+
+    assert result == opportunities[0]
+    assert method == "title"
+
+def test_rejects_unknown_reference_number(opportunities):
+    result, method = match_opportunity(
+        opportunities,
+        solicitation_number="INVALID",
+        solicitation_title="Plumbing Maintenance - FTW",
+    )
+
+    assert result is None
+    assert method == "reference_number_not_found"
+
+def test_rejects_partial_title(opportunities):
+    result, method = match_opportunity(
+        opportunities,
+        solicitation_title="Plumbing Maintenance",
+    )
+
+    assert result is None
+    assert method == "not_found"
+
+def test_rejects_ambigous_title(opportunities):
+    opportunities.append(
+        PortalOpportunity(
+            reference_number="OTHER",
+            title=opportunities[0].title,
+            url=(
+                "https://txdot.bonfirehub.com"
+                "/oppotunities/999999"
+            ),
+        )
+    )
+
+    result, method = match_opportunity(
+        opportunities,
+        solicitation_title=opportunities[0].title,
+    )
+
+    assert result is None
+    assert method == "ambiguous_title"
+
+def test_rejects_ambiguous_reference_number(opportunities):
+    opportunities.append(
+        PortalOpportunity(
+            reference_number=opportunities[0].reference_number,
+            title="Another project",
+            url=(
+                "https://txdot.bonfirehub.com"
+                "/opportunities/999999"
+            ),
+        )
+    )
+
+    result, method = match_opportunity(
+        opportunities,
+        solicitation_title=opportunities[0].reference_number,
+    )
+
+    assert result is None
+    assert method == "ambiguous_reference_number"
+
+def test_empty_opportunity_listing():
+    result, method = match_opportunity(
+        [],
+        solicitation_number="123",
+    )
+
+    assert result is None
+    assert method == "reference_number_not_found"
