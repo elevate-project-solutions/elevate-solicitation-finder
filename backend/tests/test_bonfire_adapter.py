@@ -174,7 +174,7 @@ def test_rejects_ambiguous_reference_number(opportunities):
 
     result, method = match_opportunity(
         opportunities,
-        solicitation_title=opportunities[0].reference_number,
+        solicitation_number=opportunities[0].reference_number,
     )
 
     assert result is None
@@ -189,7 +189,7 @@ def test_empty_opportunity_listing():
     assert result is None
     assert method == "reference_number_not_found"
 
-@pytest.make.parametrize(
+@pytest.mark.parametrize(
     "path,expected",
     [
         ("/opportunities/263845", "263845"),

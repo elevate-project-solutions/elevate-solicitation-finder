@@ -153,7 +153,7 @@ def get_project_id(url: str) -> str | None:
     path = urlparse(url).path
 
     match = re.fullmatch(
-        r"/(?:opportunities/(\d)|projects/(/d+)/details)/?",
+        r"/(?:opportunities/(\d+)|projects/(\d+)/details)/?",
         path,
     )
 
