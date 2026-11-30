@@ -2,6 +2,7 @@ from functools import lru_cache
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pathlib import Path
 
 
 # Loads configuration from env variables and .env file
@@ -16,6 +17,27 @@ class Settings(BaseSettings):
     # Optional because not in use yet
     openai_ai_key: str | None = None
     database_url: str | None = None
+
+    #Authorized procurement portal sessions
+    portal_sessions_enabled: bool = False
+
+    portal_session_storage_dir: Path = Field(
+        default_factory=lambda: (
+            Path.home()
+            / ".elevate"
+            / "portal_sessions"
+        )
+    )
+
+    portal_session_max_age_hours: int = Field(
+        default=24,
+        ge=1,
+        le=168,
+    )
+
+    portal_session_keyring_service: str = (
+        "elevate-solicitation-finder"
+    )
 
     model_config = SettingsConfigDict(
         env_file=".env",
