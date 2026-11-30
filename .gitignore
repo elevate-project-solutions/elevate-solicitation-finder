@@ -237,3 +237,32 @@ backend/logs/
 backend/.local/
 
 smartbuy_members.csv
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Procurement portal authentication state
+.portal_sessions/
+playwright/.auth/
+storage_state.json
+*.session.enc
+
+# Local encryption keys
+*.key
+*.pem
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Frontend generated files
+node_modules/
+dist/
+
+# macOS
+.DS_Store
