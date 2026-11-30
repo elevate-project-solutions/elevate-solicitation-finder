@@ -10,6 +10,7 @@ from app.collectors.portal_adapters.bonfire import (
 )
 from app.collectors.portal_adapters.models import PortalOpportunity
 from app.collectors.portal_adapters.registry import get_adapter
+from app.collectors.portal_adapters.browser import is_bonfire_url
 
 @pytest.mark.parametrize(
     "url,title,body,status,expected",
@@ -219,3 +220,21 @@ def test_registry_returns_bonfire_adapter():
 
 def test_registry_rejects_unsupported_provider():
     assert get_adapter("unsupported") is None
+
+@pytest.mark.parametrize(
+    "url,expected",
+    [
+        ("https://txdot.bonfirehub.com/portal/", True),
+        ("https://account.bonfirehub.com/login", True),
+        ("https://example.gobonfire.com/", True),
+        ("http://txdog.bonfirehub.com/", False),
+        ("https://bonfirehub.com.example.com/",False),
+        ("https://fakebonfirehub.com/", False),
+        ("https://localhost/", False),
+        ("https://127.0.0.1/", False),
+        ("https://user@txdot.bonfirehub.com/", False),
+        ("https://txdot.bonfirehub.com:8080/", False),
+    ],
+)
+def test_bonfire_url_validation(url, expected):
+    assert is_bonfire_url(url) == expected
