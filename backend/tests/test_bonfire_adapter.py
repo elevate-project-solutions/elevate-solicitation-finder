@@ -210,3 +210,12 @@ def test_get_listing_url():
         "https://txdot.bonfirehub.com"
         "/portal/?tab=openOpportunities"
     )
+
+def test_registry_returns_bonfire_adapter():
+    adapter = get_adapter("euna_bonfire")
+
+    assert adapter is not None
+    assert adapter.provider == "euna_bonfire"
+
+def test_registry_rejects_unsupported_provider():
+    assert get_adapter("unsupported") is None
