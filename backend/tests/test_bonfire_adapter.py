@@ -1,19 +1,19 @@
-import pytest
 from contextlib import contextmanager
 from unittest.mock import MagicMock
 
+import pytest
+
+from app.collectors.portal_adapters import bonfire
 from app.collectors.portal_adapters.bonfire import (
     detect_access_restriction,
-)
-from app.collectors.portal_adapters.bonfire import (
     get_listing_url,
     get_project_id,
     match_opportunity,
 )
+from app.collectors.portal_adapters.browser import is_bonfire_url
 from app.collectors.portal_adapters.models import PortalOpportunity
 from app.collectors.portal_adapters.registry import get_adapter
-from app.collectors.portal_adapters.browser import is_bonfire_url
-from app.collectors.portal_adapters import bonfire
+
 
 @pytest.mark.parametrize(
     "url,title,body,status,expected",

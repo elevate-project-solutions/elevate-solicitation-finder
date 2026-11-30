@@ -2,9 +2,8 @@
 
 from abc import ABC, abstractmethod
 
-from app.collectors.portal_adapters.models import (
-    PortalInspection
-)
+from app.collectors.portal_adapters.models import PortalInspection
+
 
 class PortalAdapter(ABC):
 

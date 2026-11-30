@@ -7,6 +7,7 @@ from sqlalchemy import text
 
 from app.collectors.portal_adapters.models import PortalInspection
 
+
 def save_portal_inspection(
     connection,
     external_link_id: int,

@@ -11,6 +11,7 @@ from app.collectors.portal_adapters.browser import (
     is_bonfire_url,
 )
 
+
 def inspect_page(url: str):
     if not is_bonfire_url(url):
         raise ValueError("Unsupported Bonfire URL")

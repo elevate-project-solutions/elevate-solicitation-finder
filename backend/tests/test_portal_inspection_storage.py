@@ -1,10 +1,10 @@
-import json
 from unittest.mock import MagicMock
 
 from app.collectors.portal_adapters.models import PortalInspection
 from app.collectors.portal_adapters.storage import (
     save_portal_inspection,
 )
+
 
 def test_save_portal_inspection():
     connection = MagicMock()

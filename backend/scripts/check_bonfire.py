@@ -6,6 +6,7 @@ from dataclasses import asdict
 
 from app.collectors.portal_adapters.registry import get_adapter
 
+
 def main():
     parser = argparse.ArgumentParser()
 
