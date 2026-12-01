@@ -5,6 +5,7 @@ from datetime import datetime
 from enum import StrEnum
 from uuid import UUID
 
+
 class SessionStatus(StrEnum):
     PENDING = "pending"
     ACTIVE = "active"
