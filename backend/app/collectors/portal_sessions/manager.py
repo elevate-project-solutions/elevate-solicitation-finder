@@ -441,3 +441,42 @@ class SessionManager:
         self.storage.delete(
             session.storage_key
         )
+
+    def expire_sessions(
+        self,
+        *,
+        user_id: int,
+    ) -> int:
+        with self.engine.begin() as connection:
+            require_active_admin(
+                connection,
+                user_id,
+            )
+
+            rows = connection.execute(
+                text(
+                    """
+                    UPDATE portal_sessions
+                    SET status = 'expired',
+                        updated_at = NOW()
+                    WHERE owner_user_id = :user_id
+                        AND status IN (
+                            'active',
+                            'pending'
+                        )
+                        AND expires_at <= NOW()
+                    RETURNING id
+                    """
+                ),
+                {"user_id": user_id},
+            ).mappings().all()
+
+            for row in rows:
+                self.audit(
+                    connection,
+                    user_id,
+                    row["id"],
+                    "portal_session_expired",
+                )
+
+            return len(rows)
