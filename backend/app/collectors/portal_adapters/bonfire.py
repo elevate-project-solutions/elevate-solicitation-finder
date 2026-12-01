@@ -1,5 +1,5 @@
 import re
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlunparse
 
 from playwright.sync_api import Error as PlaywrightError
 
@@ -39,6 +39,41 @@ REGISTRATION_INDICATORS = (
     "register to download",
     "register to access documents",
 )
+
+def sanitize_destination_url(
+    url: str,
+) -> str | None:
+    """Returns a non sensitive navigation destination"""
+
+    try:
+        parsed = urlparse(url)
+
+        if not is_bonfire_url(url):
+            return None
+
+        path = parsed.path
+
+        if not re.fullmatch(
+            r"/(?:portal/?|login/?|"
+            r"opportunities/\d+/?|"
+            r"projects/\d+/details/?)",
+            path,
+        ):
+            path = "/"
+
+        return urlunparse(
+            (
+                "https",
+                parsed.hostname,
+                path,
+                "",
+                "",
+                "",
+            )
+        )
+
+    except ValueError:
+        return None
 
 def detect_access_restriction(
         url: str,
@@ -296,7 +331,9 @@ class BonfireAdapter(PortalAdapter):
                     wait_until="domcontentloaded",
                 )
 
-                destination_url = page.url
+                destination_url = sanitize_destination_url(
+                    page.url
+                )
 
                 access_status, evidence = inspect_page_access(
                     page,
@@ -367,7 +404,9 @@ class BonfireAdapter(PortalAdapter):
                     wait_until="domcontentloaded",
                 )
 
-                destination_url = page.url
+                destination_url = sanitize_destination_url(
+                    page.url
+                )
 
                 access_status, evidence = inspect_page_access(
                     page,
@@ -393,7 +432,7 @@ class BonfireAdapter(PortalAdapter):
                     access_evidence=evidence,
                 )
 
-        except (PlaywrightError, OSError, ValueError) as exc:
+        except (PlaywrightError, OSError, ValueError):
             return PortalInspection(
                 provider=self.provider,
                 source_url=url,
@@ -405,5 +444,5 @@ class BonfireAdapter(PortalAdapter):
                     project.reference_number if project else None
                 ),
                 project_match_method=match_method,
-                error_message=str(exc)[:1000],
+                error_message="Portal inspection failed",
             )
