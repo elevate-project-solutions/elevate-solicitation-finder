@@ -480,3 +480,53 @@ class SessionManager:
                 )
 
             return len(rows)
+
+    def invalidate_session(
+        self,
+        *,
+        session_id: int,
+        user_id: int,
+    ) -> None:
+        with self.engine.begin() as connection:
+            require_active_admin(
+                connection,
+                user_id,
+            )
+
+            session = self.get_session(
+                connection,
+                session_id,
+            )
+
+            if session.owner_user_id != user_id:
+                raise SessionAuthorizationError(
+                    "Session ownership mismatch"
+                )
+
+            if session.status != SessionStatus.ACTIVE:
+                raise SessionUnavailableError(
+                    "Session is not active"
+                )
+
+            connection.execute(
+                text(
+                    """
+                    UPDATE portal_sessions
+                    SET status = 'invalid',
+                        updated_at = NOW()
+                    WHERE id = :session_id
+                    """
+                ),
+                {"session_id": session_id},
+            )
+
+            self.audit(
+                connection,
+                user_id,
+                session_id,
+                "portal_session_invalidated",
+            )
+
+        self.storage.delete(
+            session.storage_key
+        )
