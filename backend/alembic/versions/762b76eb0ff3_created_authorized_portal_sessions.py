@@ -38,7 +38,7 @@ def upgrade():
             
             status TEXT NOT NULL DEFAULT 'pending',
             
-            automated_authorized BOOLEAN NOT NULL
+            automation_authorized BOOLEAN NOT NULL
                 DEFAULT FALSE,
                 
             authorization_reference TEXT,
