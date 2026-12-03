@@ -10,6 +10,7 @@ from app.collectors.portal_sessions.models import (
     SessionEncryptionError,
 )
 
+
 class SessionKeyManager:
     """Manages encryption keys using macOS Keychain"""
 

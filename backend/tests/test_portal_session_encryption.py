@@ -8,6 +8,7 @@ from app.collectors.portal_sessions.models import (
     SessionEncryptionError,
 )
 
+
 def test_encrypt_and_decrypt():
     cipher = SessionCipher(Fernet.generate_key())
 

@@ -7,6 +7,7 @@ from app.collectors.portal_sessions.models import (
     SessionAuthorizationError,
 )
 
+
 def validate_storage_state(
         state: dict,
         portal_hostname: str,

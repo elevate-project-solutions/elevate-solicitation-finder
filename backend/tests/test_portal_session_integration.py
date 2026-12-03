@@ -15,6 +15,7 @@ from app.collectors.portal_sessions.storage import (
 )
 from app.db.session import engine
 
+
 class TestKeyManager:
     __test__ = False
 

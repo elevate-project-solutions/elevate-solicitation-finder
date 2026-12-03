@@ -4,6 +4,7 @@ import argparse
 
 from app.config import get_settings
 
+
 def main():
     parser = argparse.ArgumentParser()
 

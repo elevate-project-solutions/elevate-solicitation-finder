@@ -4,6 +4,7 @@ from app.collectors.portal_sessions.authentication import (
     validate_storage_state,
 )
 
+
 def create_session_context(
     browser,
     storage_state: dict,

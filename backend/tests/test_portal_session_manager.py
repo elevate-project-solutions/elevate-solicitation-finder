@@ -8,13 +8,13 @@ from app.collectors.portal_sessions.manager import (
     authorize_session,
     session_binding,
 )
-
 from app.collectors.portal_sessions.models import (
     PortalSession,
     SessionAuthorizationError,
     SessionStatus,
     SessionUnavailableError,
 )
+
 
 @pytest.fixture
 def session ():

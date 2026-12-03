@@ -13,6 +13,7 @@ from app.collectors.portal_sessions.models import (
     SessionAuthorizationError,
 )
 
+
 @pytest.fixture
 def state():
     return {

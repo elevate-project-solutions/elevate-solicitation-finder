@@ -18,6 +18,7 @@ from app.collectors.portal_sessions.models import (
     SessionUnavailableError,
 )
 
+
 def require_active_admin(connection, user_id: int) -> None:
     authorized = connection.execute(
         text(

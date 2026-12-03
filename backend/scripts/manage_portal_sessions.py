@@ -20,6 +20,7 @@ from app.collectors.portal_sessions.storage import (
 from app.config import get_settings
 from app.db.session import engine
 
+
 def build_manager() -> SessionManager:
     settings = get_settings()
 

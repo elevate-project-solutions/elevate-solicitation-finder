@@ -10,6 +10,7 @@ from app.collectors.portal_sessions.models import (
     SessionStorageError,
 )
 
+
 class SessionFileStorage:
     """Stores encrypted session files"""
 

@@ -9,6 +9,7 @@ from app.collectors.portal_sessions.storage import (
     SessionFileStorage,
 )
 
+
 def test_write_and_read(tmp_path):
     storage = SessionFileStorage(
         tmp_path / "sessions"
