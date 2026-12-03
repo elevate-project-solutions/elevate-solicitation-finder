@@ -24,14 +24,13 @@ def main():
     settings = get_settings()
 
     if not settings.portal_sessions_enabled:
-        parser.error(
-            "Authorized portal sessions are disabled"
-        )
+        parser.error("Authorized portal sessions are disabled")
 
     parser.error(
         f"No verified authentication workflow is "
         f"configured for provider: {args.provider}"
     )
+
 
 if __name__ == "__main__":
     main()

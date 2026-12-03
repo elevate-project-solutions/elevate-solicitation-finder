@@ -17,7 +17,7 @@ from app.collectors.portal_sessions.models import (
 @pytest.fixture
 def state():
     return {
-        "cookies" : [
+        "cookies": [
             {
                 "name": "test_session",
                 "value": "fake-test-value",
@@ -32,11 +32,13 @@ def state():
         "origins": [],
     }
 
+
 def test_valid_state(state):
     validate_storage_state(
         state,
         "portal.example.com",
     )
+
 
 @pytest.mark.parametrize(
     "domain",
@@ -55,6 +57,7 @@ def test_out_of_scope_cookie(state, domain):
             "portal.example.com",
         )
 
+
 def test_insecure_cookie_rejected(state):
     state["cookies"][0]["secure"] = False
 
@@ -63,6 +66,7 @@ def test_insecure_cookie_rejected(state):
             state,
             "portal.example.com",
         )
+
 
 @pytest.mark.parametrize(
     "origin",
@@ -76,7 +80,7 @@ def test_out_of_scope_origin(state, origin):
     state["origins"] = [
         {
             "origin": origin,
-            "localStorage" : [],
+            "localStorage": [],
         }
     ]
 
@@ -85,6 +89,7 @@ def test_out_of_scope_origin(state, origin):
             state,
             "portal.example.com",
         )
+
 
 def test_verified_capture(state):
     context = MagicMock()
@@ -98,6 +103,7 @@ def test_verified_capture(state):
 
     assert result == state
 
+
 def test_unverified_capture_rejected():
     context = MagicMock()
 
@@ -109,6 +115,7 @@ def test_unverified_capture_rejected():
         )
 
     context.storage_state.assert_not_called()
+
 
 def test_empty_state_rejected():
     context = MagicMock()
@@ -124,6 +131,7 @@ def test_empty_state_rejected():
             "portal.example.com",
             verify_identity=lambda: True,
         )
+
 
 def test_browser_context_restoration(state):
     browser = MagicMock()

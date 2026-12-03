@@ -13,20 +13,26 @@ class SessionStatus(StrEnum):
     INVALID = "invalid"
     REVOKED = "revoked"
 
+
 class PortalSessionError(Exception):
     """Base exception for portal session operations"""
+
 
 class SessionAuthorizationError(PortalSessionError):
     """The requested session use is not authorized"""
 
+
 class SessionEncryptionError(PortalSessionError):
     """Session encryption or decryption failed"""
+
 
 class SessionStorageError(PortalSessionError):
     """Secure session storage failed"""
 
+
 class SessionUnavailableError(PortalSessionError):
     """The request session cannot be reused"""
+
 
 @dataclass(frozen=True)
 class PortalSession:

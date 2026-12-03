@@ -9,62 +9,42 @@ from app.collectors.portal_sessions.models import (
 
 
 def validate_storage_state(
-        state: dict,
-        portal_hostname: str,
+    state: dict,
+    portal_hostname: str,
 ) -> None:
     """Rejects authentication state oputside its approved host"""
 
     if not isinstance(state, dict):
-        raise SessionAuthorizationError(
-            "Invalid browser authentication state"
-        )
+        raise SessionAuthorizationError("Invalid browser authentication state")
 
     cookies = state.get("cookies")
     origins = state.get("origins")
 
-    if (
-        not isinstance(cookies, list)
-        or not isinstance(origins, list)
-    ):
-        raise SessionAuthorizationError(
-            "Invalid browser authentication state"
-        )
+    if not isinstance(cookies, list) or not isinstance(origins, list):
+        raise SessionAuthorizationError("Invalid browser authentication state")
 
     hostname = portal_hostname.lower()
 
     for cookie in cookies:
         if not isinstance(cookie, dict):
-            raise SessionAuthorizationError(
-                "Invalid session cookie"
-            )
-        
+            raise SessionAuthorizationError("Invalid session cookie")
+
         domain = cookie.get("domain")
 
-        if (
-            not isinstance(domain, str)
-            or domain.lower() != hostname
-        ):
-            raise SessionAuthorizationError(
-                "Cookie exceeds authorized portal scope"
-            )
+        if not isinstance(domain, str) or domain.lower() != hostname:
+            raise SessionAuthorizationError("Cookie exceeds authorized portal scope")
 
         if cookie.get("secure") is not True:
-            raise SessionAuthorizationError(
-                "Insecure session cookie"
-            )
+            raise SessionAuthorizationError("Insecure session cookie")
 
     for origin in origins:
         if not isinstance(origin, dict):
-            raise SessionAuthorizationError(
-                "Invalid session origin"
-            )
+            raise SessionAuthorizationError("Invalid session origin")
 
         url = origin.get("origin")
 
         if not isinstance(url, str):
-            raise SessionAuthorizationError(
-                "Invalid session origin"
-            )
+            raise SessionAuthorizationError("Invalid session origin")
 
         try:
             parsed = urlparse(url)
@@ -84,9 +64,8 @@ def validate_storage_state(
             valid = False
 
         if not valid:
-            raise SessionAuthorizationError(
-                "Origin exceeds authorized portal scope"
-            )
+            raise SessionAuthorizationError("Origin exceeds authorized portal scope")
+
 
 def capture_verified_state(
     context,
@@ -108,8 +87,6 @@ def capture_verified_state(
     )
 
     if not state["cookies"] and not state["origins"]:
-        raise SessionAuthorizationError(
-            "No reusable authentication state was captured"
-        )
-    
+        raise SessionAuthorizationError("No reusable authentication state was captured")
+
     return state

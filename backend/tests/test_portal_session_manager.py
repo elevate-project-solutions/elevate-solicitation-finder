@@ -17,7 +17,7 @@ from app.collectors.portal_sessions.models import (
 
 
 @pytest.fixture
-def session ():
+def session():
     now = datetime.now(UTC)
 
     return PortalSession(
@@ -36,6 +36,7 @@ def session ():
         expires_at=now + timedelta(hours=1),
     )
 
+
 def authorize(session):
     authorize_session(
         session,
@@ -45,8 +46,10 @@ def authorize(session):
         now=datetime.now(UTC),
     )
 
+
 def test_authorized_session(session):
     authorize(session)
+
 
 def test_wrong_owner_rejected(session):
     modified = replace(
@@ -57,6 +60,7 @@ def test_wrong_owner_rejected(session):
     with pytest.raises(SessionAuthorizationError):
         authorize(modified)
 
+
 def test_wrong_provider_rejected(session):
     modified = replace(
         session,
@@ -65,6 +69,7 @@ def test_wrong_provider_rejected(session):
 
     with pytest.raises(SessionAuthorizationError):
         authorize(modified)
+
 
 def test_wrong_hostname_rejected(session):
     modified = replace(
@@ -75,6 +80,7 @@ def test_wrong_hostname_rejected(session):
     with pytest.raises(SessionAuthorizationError):
         authorize(modified)
 
+
 def test_unauthorized_automation_rejected(session):
     modified = replace(
         session,
@@ -83,6 +89,7 @@ def test_unauthorized_automation_rejected(session):
 
     with pytest.raises(SessionAuthorizationError):
         authorize(modified)
+
 
 def test_missing_authorization_reference(session):
     modified = replace(
@@ -93,17 +100,16 @@ def test_missing_authorization_reference(session):
     with pytest.raises(SessionAuthorizationError):
         authorize(modified)
 
+
 def test_expired_session_rejected(session):
     modified = replace(
         session,
-        expires_at=(
-            datetime.now(UTC)
-            - timedelta(seconds=1)
-        ),
+        expires_at=(datetime.now(UTC) - timedelta(seconds=1)),
     )
 
     with pytest.raises(SessionUnavailableError):
         authorize(modified)
+
 
 @pytest.mark.parametrize(
     "status",
@@ -123,12 +129,11 @@ def test_inactive_session_rejected(session, status):
     with pytest.raises(SessionUnavailableError):
         authorize(modified)
 
+
 def test_binding_changes_with_owner(session):
     modified = replace(
         session,
         owner_user_id=99,
     )
 
-    assert session_binding(
-        session
-    ) != session_binding(modified)
+    assert session_binding(session) != session_binding(modified)

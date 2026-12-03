@@ -30,30 +30,20 @@ class SessionFileStorage:
             metadata = self.root.lstat()
 
             if not stat.S_ISDIR(metadata.st_mode):
-                raise SessionStorageError(
-                    "Invalid session storage directory"
-                )
+                raise SessionStorageError("Invalid session storage directory")
 
             if metadata.st_uid != os.getuid():
-                raise SessionStorageError(
-                    "Invalid session directory owner"
-                )
+                raise SessionStorageError("Invalid session directory owner")
 
             if metadata.st_mode & 0o077:
-                raise SessionStorageError(
-                    "Session directory permissions are too broad"
-                )
+                raise SessionStorageError("Session directory permissions are too broad")
 
         except OSError:
-            raise SessionStorageError(
-                "Unable to initialize session storage"
-            ) from None
+            raise SessionStorageError("Unable to initialize session storage") from None
 
     def get_path(self, storage_key: UUID) -> Path:
         if not isinstance(storage_key, UUID):
-            raise SessionStorageError(
-                "Invalid session storage identifier"
-            )
+            raise SessionStorageError("Invalid session storage identifier")
 
         return self.root / f"{storage_key}.session.enc"
 
@@ -65,9 +55,7 @@ class SessionFileStorage:
         self.initialize()
 
         if len(encrypted) > self.MAX_FILE_SIZE:
-            raise SessionStorageError(
-                "Session payload exceeds storage limit"
-            )
+            raise SessionStorageError("Session payload exceeds storage limit")
 
         destination = self.get_path(storage_key)
         temporary_path = None
@@ -95,15 +83,11 @@ class SessionFileStorage:
             )
 
         except OSError:
-            raise SessionStorageError(
-                "Unable to save encrypted session"
-            ) from None
+            raise SessionStorageError("Unable to save encrypted session") from None
 
         finally:
             if temporary_path is not None:
-                temporary_path.unlink(
-                    missing_ok=True
-                )
+                temporary_path.unlink(missing_ok=True)
 
     def read(self, storage_key: UUID) -> bytes:
         self.initialize()
@@ -124,35 +108,23 @@ class SessionFileStorage:
                     or metadata.st_uid != os.getuid()
                     or metadata.st_mode & 0o077
                 ):
-                    raise SessionStorageError(
-                        "Unsafe session file"
-                    )
+                    raise SessionStorageError("Unsafe session file")
 
-                encrypted = file.read(
-                    self.MAX_FILE_SIZE + 1
-                )
+                encrypted = file.read(self.MAX_FILE_SIZE + 1)
 
                 if len(encrypted) > self.MAX_FILE_SIZE:
-                    raise SessionStorageError(
-                        "Session file exceeds storage limit"
-                    )
-                
+                    raise SessionStorageError("Session file exceeds storage limit")
+
                 return encrypted
 
         except OSError:
-            raise SessionStorageError(
-                "Unable to save encrypted session"
-            ) from None
+            raise SessionStorageError("Unable to save encrypted session") from None
 
     def delete(self, storage_key: UUID) -> None:
         self.initialize()
 
         try:
-            self.get_path(storage_key).unlink(
-                missing_ok=True
-            )
+            self.get_path(storage_key).unlink(missing_ok=True)
 
         except OSError:
-            raise SessionStorageError(
-                "Unable to delete session file"
-            ) from None
+            raise SessionStorageError("Unable to delete session file") from None

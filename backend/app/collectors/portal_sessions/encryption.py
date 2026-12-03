@@ -24,15 +24,13 @@ class SessionKeyManager:
             )
 
     def get_key(
-            self,
-            version: int = 1,
-            *,
-            create: bool = False,
+        self,
+        version: int = 1,
+        *,
+        create: bool = False,
     ) -> bytes:
         if version < 1:
-            raise SessionEncryptionError(
-                "Invalid encryption key version"
-            )
+            raise SessionEncryptionError("Invalid encryption key version")
 
         account = f"portal-session-key-v{version}"
 
@@ -48,9 +46,7 @@ class SessionKeyManager:
                 return key
 
             if not create:
-                raise SessionEncryptionError(
-                    "Session encryption key is unavailable"
-                )
+                raise SessionEncryptionError("Session encryption key is unavailable")
 
             key = Fernet.generate_key()
 
@@ -70,6 +66,7 @@ class SessionKeyManager:
                 "unable to access session encryption key"
             ) from None
 
+
 class SessionCipher:
     """Encrypts and decrypts session payloads"""
 
@@ -78,9 +75,7 @@ class SessionCipher:
             self.cipher = Fernet(key)
 
         except (ValueError, TypeError):
-            raise SessionEncryptionError(
-                "Invalid session encryption key"
-            ) from None
+            raise SessionEncryptionError("Invalid session encryption key") from None
 
     def encrypt(self, payload: dict) -> bytes:
         try:
@@ -101,9 +96,7 @@ class SessionCipher:
         try:
             decrypted = self.cipher.decrypt(encrypted)
 
-            payload = json.loads(
-                decrypted.decode("utf-8")
-            )
+            payload = json.loads(decrypted.decode("utf-8"))
 
             if not isinstance(payload, dict):
                 raise ValueError("Invalid payload")
@@ -116,6 +109,4 @@ class SessionCipher:
             ValueError,
             TypeError,
         ):
-            raise SessionEncryptionError(
-                "Unable to decrypt session payload"
-            ) from None
+            raise SessionEncryptionError("Unable to decrypt session payload") from None

@@ -40,9 +40,8 @@ def require_active_admin(connection, user_id: int) -> None:
     ).scalar_one()
 
     if not authorized:
-        raise SessionAuthorizationError(
-            "Active admin access is required"
-        )
+        raise SessionAuthorizationError("Active admin access is required")
+
 
 def authorize_session(
     session: PortalSession,
@@ -52,42 +51,28 @@ def authorize_session(
     now: datetime,
 ) -> None:
     if session.owner_user_id != user_id:
-        raise SessionAuthorizationError(
-            "Session ownership mismatch"
-        )
+        raise SessionAuthorizationError("Session ownership mismatch")
 
     if session.provider != provider:
-        raise SessionAuthorizationError(
-            "Session provider mismatch"
-        )
+        raise SessionAuthorizationError("Session provider mismatch")
 
     if session.portal_hostname != portal_hostname.lower():
-        raise SessionAuthorizationError(
-            "Session hostname mismatch"
-        )
-    
+        raise SessionAuthorizationError("Session hostname mismatch")
+
     if not session.automation_authorized:
-        raise SessionAuthorizationError(
-            "Automated session use is not authorized"
-        )
+        raise SessionAuthorizationError("Automated session use is not authorized")
 
     if not (
-        session.authorization_reference
-        and session.authorization_reference.strip()
+        session.authorization_reference and session.authorization_reference.strip()
     ):
-        raise SessionAuthorizationError(
-            "Authorization reference is required"
-        )
+        raise SessionAuthorizationError("Authorization reference is required")
 
     if session.status != SessionStatus.ACTIVE:
-        raise SessionUnavailableError(
-            "Session is not active"
-        )
+        raise SessionUnavailableError("Session is not active")
 
     if session.expires_at <= now:
-        raise SessionUnavailableError(
-            "Session is expired"
-        )
+        raise SessionUnavailableError("Session is expired")
+
 
 def session_binding(session: PortalSession) -> dict:
     """Metadata cryptographically bound to session state"""
@@ -101,19 +86,17 @@ def session_binding(session: PortalSession) -> dict:
         "storage_key": str(session.storage_key),
         "key_version": session.key_version,
         "automation_authorized": session.automation_authorized,
-        "expires_at": session.expires_at.astimezone(
-            UTC
-        ).isoformat(),
+        "expires_at": session.expires_at.astimezone(UTC).isoformat(),
     }
+
 
 def row_to_session(row) -> PortalSession:
     values = dict(row)
 
-    values["status"] = SessionStatus(
-        values["status"]
-    )
+    values["status"] = SessionStatus(values["status"])
 
     return PortalSession(**values)
+
 
 class SessionManager:
     """Coordinates database metadata and encrypted session files"""
@@ -135,35 +118,35 @@ class SessionManager:
 
     def require_enabled(self) -> None:
         if not self.enabled:
-            raise SessionAuthorizationError(
-                "Authorized portal sessions are disabled"
-            )
+            raise SessionAuthorizationError("Authorized portal sessions are disabled")
 
     def get_session(
         self,
         connection,
         session_id: int,
     ) -> PortalSession:
-        row = connection.execute(
-            text(
-                """
+        row = (
+            connection.execute(
+                text(
+                    """
                 SELECT *
                 FROM portal_sessions
                 WHERE id = :session_id
                 FOR UPDATE
                 """
-            ),
-            {"session_id": session_id},
-        ).mappings().one_or_none()
+                ),
+                {"session_id": session_id},
+            )
+            .mappings()
+            .one_or_none()
+        )
 
         if row is None:
-            raise SessionUnavailableError(
-                "Portal session does not exist"
-            )
-        
+            raise SessionUnavailableError("Portal session does not exist")
+
         return row_to_session(row)
 
-    def audit (
+    def audit(
         self,
         connection,
         user_id: int,
@@ -207,14 +190,10 @@ class SessionManager:
         self.require_enabled()
 
         if not authorization_reference.strip():
-            raise SessionAuthorizationError(
-                "Authorization reference is required"
-            )
+            raise SessionAuthorizationError("Authorization reference is required")
 
         if not 1 <= self.max_age_hours <= 168:
-            raise SessionAuthorizationError(
-                "Invalid session lifetime"
-            )
+            raise SessionAuthorizationError("Invalid session lifetime")
 
         hostname = portal_hostname.lower()
 
@@ -226,9 +205,7 @@ class SessionManager:
         storage_key = uuid4()
         key_version = 1
 
-        expires_at = datetime.now(UTC) + timedelta(
-            hours=self.max_age_hours
-        )
+        expires_at = datetime.now(UTC) + timedelta(hours=self.max_age_hours)
 
         file_written = False
 
@@ -239,9 +216,10 @@ class SessionManager:
                     user_id,
                 )
 
-                row = connection.execute(
-                    text(
-                        """
+                row = (
+                    connection.execute(
+                        text(
+                            """
                         INSERT INTO portal_sessions (
                             owner_user_id,
                             provider,
@@ -270,20 +248,21 @@ class SessionManager:
                         )
                         RETURNING *
                         """
-                    ),
-                    {
-                        "user_id": user_id,
-                        "provider": provider,
-                        "hostname": hostname,
-                        "account_label": account_label,
-                        "storage_key": storage_key,
-                        "key_version": key_version,
-                        "authorization_reference": (
-                            authorization_reference
                         ),
-                        "expires_at": expires_at,
-                    },
-                ).mappings().one()
+                        {
+                            "user_id": user_id,
+                            "provider": provider,
+                            "hostname": hostname,
+                            "account_label": account_label,
+                            "storage_key": storage_key,
+                            "key_version": key_version,
+                            "authorization_reference": (authorization_reference),
+                            "expires_at": expires_at,
+                        },
+                    )
+                    .mappings()
+                    .one()
+                )
 
                 session = row_to_session(row)
 
@@ -350,21 +329,13 @@ class SessionManager:
                 datetime.now(UTC),
             )
 
-            key = self.key_manager.get_key(
-                session.key_version
-            )
+            key = self.key_manager.get_key(session.key_version)
 
-            encrypted = self.storage.read(
-                session.storage_key
-            )
+            encrypted = self.storage.read(session.storage_key)
 
-            payload = SessionCipher(key).decrypt(
-                encrypted
-            )
+            payload = SessionCipher(key).decrypt(encrypted)
 
-            if payload.get("binding") != session_binding(
-                session
-            ):
+            if payload.get("binding") != session_binding(session):
                 raise SessionAuthorizationError(
                     "Session metadata integrity check failed"
                 )
@@ -415,9 +386,7 @@ class SessionManager:
             )
 
             if session.owner_user_id != user_id:
-                raise SessionAuthorizationError(
-                    "Session ownership mismatch"
-                )
+                raise SessionAuthorizationError("Session ownership mismatch")
 
             if session.status != SessionStatus.REVOKED:
                 connection.execute(
@@ -440,9 +409,7 @@ class SessionManager:
                     "portal_session_revoked",
                 )
 
-        self.storage.delete(
-            session.storage_key
-        )
+        self.storage.delete(session.storage_key)
 
     def expire_sessions(
         self,
@@ -455,9 +422,10 @@ class SessionManager:
                 user_id,
             )
 
-            rows = connection.execute(
-                text(
-                    """
+            rows = (
+                connection.execute(
+                    text(
+                        """
                     UPDATE portal_sessions
                     SET status = 'expired',
                         updated_at = NOW()
@@ -469,9 +437,12 @@ class SessionManager:
                         AND expires_at <= NOW()
                     RETURNING id
                     """
-                ),
-                {"user_id": user_id},
-            ).mappings().all()
+                    ),
+                    {"user_id": user_id},
+                )
+                .mappings()
+                .all()
+            )
 
             for row in rows:
                 self.audit(
@@ -501,14 +472,10 @@ class SessionManager:
             )
 
             if session.owner_user_id != user_id:
-                raise SessionAuthorizationError(
-                    "Session ownership mismatch"
-                )
+                raise SessionAuthorizationError("Session ownership mismatch")
 
             if session.status != SessionStatus.ACTIVE:
-                raise SessionUnavailableError(
-                    "Session is not active"
-                )
+                raise SessionUnavailableError("Session is not active")
 
             connection.execute(
                 text(
@@ -529,6 +496,4 @@ class SessionManager:
                 "portal_session_invalidated",
             )
 
-        self.storage.delete(
-            session.storage_key
-        )
+        self.storage.delete(session.storage_key)

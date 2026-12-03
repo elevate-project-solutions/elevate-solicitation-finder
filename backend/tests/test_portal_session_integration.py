@@ -30,13 +30,12 @@ class TestKeyManager:
     ):
         return self.key
 
+
 @pytest.mark.integration
 def test_session_lifecycle(tmp_path):
     account_label = f"integration-{uuid4()}"
 
-    storage = SessionFileStorage(
-        tmp_path / "sessions"
-    )
+    storage = SessionFileStorage(tmp_path / "sessions")
 
     manager = SessionManager(
         engine=engine,
@@ -83,11 +82,7 @@ def test_session_lifecycle(tmp_path):
                     RETURNING id
                     """
                 ),
-                {
-                    "email": (
-                        f"{account_label}@example.invalid"
-                    )
-                },
+                {"email": (f"{account_label}@example.invalid")},
             ).scalar_one()
 
             connection.execute(
@@ -110,9 +105,7 @@ def test_session_lifecycle(tmp_path):
             provider="test_provider",
             portal_hostname="portal.example.com",
             account_label=account_label,
-            authorization_reference=(
-                "Synthetic integration test"
-            ),
+            authorization_reference=("Synthetic integration test"),
             state=state,
         )
 
@@ -138,23 +131,25 @@ def test_session_lifecycle(tmp_path):
                 portal_hostname="portal.example.com",
             )
 
-        assert not list(
-            storage.root.glob("*.session.enc")
-        )
+        assert not list(storage.root.glob("*.session.enc"))
 
         with engine.connect() as connection:
-            actions = connection.execute(
-                text(
-                    """
+            actions = (
+                connection.execute(
+                    text(
+                        """
                     SELECT action
                     FROM audit_logs
                     WHERE entity_type = 'portal_session'
                         AND entity_id = :session_id
                     ORDER BY id
                     """
-                ),
-                {"session_id": session_id},
-            ).scalars().all()
+                    ),
+                    {"session_id": session_id},
+                )
+                .scalars()
+                .all()
+            )
 
         assert actions == [
             "portal_session_created",

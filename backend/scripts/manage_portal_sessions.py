@@ -26,17 +26,12 @@ def build_manager() -> SessionManager:
 
     return SessionManager(
         engine=engine,
-        storage=SessionFileStorage(
-            settings.portal_session_storage_dir
-        ),
-        key_manager=SessionKeyManager(
-            settings.portal_session_keyring_service
-        ),
+        storage=SessionFileStorage(settings.portal_session_storage_dir),
+        key_manager=SessionKeyManager(settings.portal_session_keyring_service),
         enabled=settings.portal_sessions_enabled,
-        max_age_hours=(
-            settings.portal_session_max_age_hours
-        ),
+        max_age_hours=(settings.portal_session_max_age_hours),
     )
+
 
 def list_sessions(user_id: int) -> None:
     with engine.connect() as connection:
@@ -45,9 +40,10 @@ def list_sessions(user_id: int) -> None:
             user_id,
         )
 
-        rows = connection.execute(
-            text(
-                """
+        rows = (
+            connection.execute(
+                text(
+                    """
                 SELECT
                     id,
                     provider,
@@ -61,9 +57,12 @@ def list_sessions(user_id: int) -> None:
                 WHERE owner_user_id = :user_id
                 ORDER BY created_at DESC
                 """
-            ),
-            {"user_id": user_id}
-        ).mappings().all()
+                ),
+                {"user_id": user_id},
+            )
+            .mappings()
+            .all()
+        )
 
     if not rows:
         print("No portal sessions found")
@@ -78,6 +77,7 @@ def list_sessions(user_id: int) -> None:
             f"Status: {row['status']} | "
             f"Expires: {row['expires_at']}"
         )
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -120,9 +120,7 @@ def main():
         manager = build_manager()
 
         if args.command == "expire":
-            count = manager.expire_sessions(
-                user_id=args.user_id
-            )
+            count = manager.expire_sessions(user_id=args.user_id)
 
             print(f"Expired sessions: {count}")
 
@@ -147,6 +145,7 @@ def main():
             status=1,
             message=f"{exc}\n",
         )
+
 
 if __name__ == "__main__":
     main()
