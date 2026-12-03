@@ -132,7 +132,7 @@ class SessionManager:
         self.enabled = enabled
         self.max_age_hours = max_age_hours
 
-    def required_enabled(self) -> None:
+    def require_enabled(self) -> None:
         if not self.enabled:
             raise SessionAuthorizationError(
                 "Authorized portal sessions are disabled"
@@ -172,7 +172,7 @@ class SessionManager:
         connection.execute(
             text(
                 """
-                INSERT INTO audti_logs (
+                INSERT INTO audit_logs (
                     actor_user_id,
                     action,
                     entity_type,
@@ -260,6 +260,7 @@ class SessionManager:
                             :hostname,
                             :account_label,
                             :storage_key,
+                            :key_version,
                             'active',
                             TRUE,
                             :authorization_reference,
@@ -327,7 +328,7 @@ class SessionManager:
         provider: str,
         portal_hostname: str,
     ) -> dict:
-        self.required_enabled()
+        self.require_enabled()
 
         with self.engine.begin() as connection:
             require_active_admin(
