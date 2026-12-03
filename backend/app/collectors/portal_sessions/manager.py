@@ -65,7 +65,7 @@ def authorize_session(
             "Session hostname mismatch"
         )
     
-    if not session.automation_authorize:
+    if not session.automation_authorized:
         raise SessionAuthorizationError(
             "Automated session use is not authorized"
         )
@@ -99,7 +99,7 @@ def session_binding(session: PortalSession) -> dict:
         "account_label": session.account_label,
         "storage_key": str(session.storage_key),
         "key_version": session.key_version,
-        "automation_authorized": session.automation_authorize,
+        "automation_authorized": session.automation_authorized,
         "expires_at": session.expires_at.astimezone(
             UTC
         ).isoformat(),

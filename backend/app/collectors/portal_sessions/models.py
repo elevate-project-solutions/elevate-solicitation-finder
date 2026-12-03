@@ -40,7 +40,7 @@ class PortalSession:
     storage_key: UUID
     key_version: int
     status: SessionStatus
-    automation_authorize: bool
+    automation_authorized: bool
     authorization_reference: str | None
     created_at: datetime
     updated_at: datetime
