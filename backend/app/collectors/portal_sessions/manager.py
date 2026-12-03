@@ -1,7 +1,7 @@
 """Lifecycle and authorization management for portal sessions"""
 
 from datetime import UTC, datetime, timedelta
-from uuid, import uuid4
+from uuid import uuid4
 
 from sqlalchemy import text
 
