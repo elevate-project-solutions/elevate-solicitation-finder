@@ -489,6 +489,20 @@ class BonfireAdapter(PortalAdapter):
                     response,
                 )
 
+                self._record_access_result(
+                    page.url,
+                    access_status,
+                )
+
+                if (
+                    urlparse(page.url).hostname
+                    != urlparse(project.url).hostname
+                ):
+                    self._record_access_result(
+                        project.url,
+                        access_status,
+                    )
+
                 document_status = (
                     "not_verified"
                     if access_status == "reachable"
