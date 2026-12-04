@@ -87,7 +87,7 @@ def upgrade() -> None:
            "'access_blocked', "
            "'bot_protection', "
            "'login_required', "
-           "'registration_required', "
+           "'registration_required'"
            ")",
            name="ck_portal_intervention_reason",
        ),
@@ -96,7 +96,7 @@ def upgrade() -> None:
            "'pending', "
            "'in_progress', "
            "'resolved', "
-           "'dismissed', "
+           "'dismissed'"
            ")",
            name="ck_portal_intervention_status",
        ),
