@@ -92,7 +92,11 @@ def fetch_esbd_details(solicitation_number):
 
     return data
 
-def check_discovered_link(link):
+def check_discovered_link(
+    link,
+    *,
+    intervention_manager):
+    
     """Only auto visits recognized procurement domains"""
 
     from urllib.parse import urlparse
@@ -113,7 +117,9 @@ def check_discovered_link(link):
             error_message=None,
         )
 
-    return check_external_link(link.url)
+    return check_external_link(
+        link.url,
+        intervention_manager=intervention_manager)
 
 def run_collection():
     with engine.connect() as connection:
