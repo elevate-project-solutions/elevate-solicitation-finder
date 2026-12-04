@@ -320,6 +320,46 @@ class BonfireAdapter(PortalAdapter):
 
     provider = "euna_bonfire"
 
+    def _require_access_allowed(
+        self,
+        url: str,
+    ) -> None:
+        """Checks for an existing blocking intervention"""
+
+        if self.intervention_manager is None:
+            return
+
+        hostname = urlparse(url).hostname
+
+        if not hostname:
+            raise ValueError("Missing portal hostname")
+
+        self.intervention_manager.require_access_allowed(
+            provider=self.provider,
+            portal_hostname=hostname,
+        )
+
+    def _record_access_result(
+        self,
+        url: str,
+        access_status: str,
+    ) -> None:
+        """Persists detected portal access barriers"""
+
+        if self.intervention_manager is None:
+            return
+
+        hostname = urlparse(url).hostname
+
+        if not hostname:
+            raise ValueError("Missing portal hostname")
+
+        self.intervention_manager.record_access_result(
+            provider=self.provider,
+            portal_hostname=hostname,
+            access_status=access_status,
+        )
+
     def inspect(
             self,
             url: str,
