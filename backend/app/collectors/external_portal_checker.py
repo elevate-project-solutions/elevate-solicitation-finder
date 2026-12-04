@@ -460,6 +460,13 @@ def check_external_link(
                     body,
                 )
 
+                if intervention_manager is not None:
+                    intervention_manager.record_access_result(
+                        provider=provider or "unknown",
+                        portal_hostname=hostname,
+                        access_status=access,
+                    )
+
                 return result(
                     access,
                     evidence=evidence,
