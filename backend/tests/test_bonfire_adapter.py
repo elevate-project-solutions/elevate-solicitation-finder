@@ -262,7 +262,7 @@ def test_adapter_preserves_restricted_project(
     page.goto.side_effect = navigate
 
     @contextmanager
-    def fake_browser_page():
+    def fake_browser_page(intervention_manager=None):
         yield page
 
     access_check = MagicMock(

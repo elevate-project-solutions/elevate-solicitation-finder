@@ -3,9 +3,7 @@
 from abc import ABC, abstractmethod
 
 from app.collectors.portal_adapters.models import PortalInspection
-from app.collectors.portal_sessions.intervention_manager import (
-    InterventionManager
-)
+from app.collectors.portal_sessions.intervention_manager import InterventionManager
 
 
 class PortalAdapter(ABC):
