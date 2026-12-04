@@ -96,7 +96,7 @@ def check_discovered_link(
     link,
     *,
     intervention_manager):
-    
+
     """Only auto visits recognized procurement domains"""
 
     from urllib.parse import urlparse
@@ -225,6 +225,13 @@ def run_collection():
                 )
             
             total_links += saved
+
+        except ManualInterventionRequired as exc:
+            logger.info(
+                "Portal inspecton paused: %s",
+                exc,
+            )
+            continue
 
         except Exception as exc:
             failures += 1
