@@ -4,6 +4,8 @@ from urllib.parse import urlparse, urlunparse
 from playwright.sync_api import Error as PlaywrightError
 
 from app.collectors.external_portal_checker import (
+    CAPTCHA_INDICATORS,
+    MFA_INDICATORS,
     validate_public_url,
 )
 from app.collectors.portal_adapters.base import PortalAdapter
@@ -89,6 +91,20 @@ def detect_access_restriction(
     page_text = " ".join(
         f"{title} {body_text}".lower().split()
     )
+
+    for indicator in CAPTCHA_INDICATORS:
+        if indicator in page_text:
+            return (
+                "captcha_required",
+                f"Page indicator: {indicator}",
+            )
+
+    for indicator in MFA_INDICATORS:
+        if indicator in page_text:
+            return (
+                "mfa_required",
+                f"Page indicator: {indicator}",
+            )
 
     for indicator in BOT_PROTECTION_INDICATORS:
         if indicator in page_text:
