@@ -381,7 +381,11 @@ class BonfireAdapter(PortalAdapter):
 
             validate_public_url(listing_url)
 
-            with browser_page() as page:
+            self._require_access_allowed(listing_url)
+
+            with browser_page(
+                intervention_manager=self.intervention_manager,
+            ) as page:
                 response = page.goto(
                     listing_url,
                     wait_until="domcontentloaded",
