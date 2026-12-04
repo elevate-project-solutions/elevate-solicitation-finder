@@ -8,6 +8,9 @@ from playwright.sync_api import sync_playwright
 from app.collectors.external_portal_checker import (
     validate_public_url,
 )
+from app.collectors.portal_sessions.intervention import (
+    ManualInterventionRequired,
+)
 
 BONFIRE_DOMAINS = (
     "bonfire.com",
@@ -41,7 +44,10 @@ def is_bonfire_url(url: str) -> bool:
     except ValueError:
         return False
 
-def restrict_bonfire_requests(route):
+def restrict_bonfire_requests(
+    route,
+    intervention_manager=None,
+):
     """Blocks requests outside supported public domains"""
 
     url = route.request.url
@@ -53,14 +59,24 @@ def restrict_bonfire_requests(route):
     try:
         validate_public_url(url)
 
-    except (ValueError, OSError):
+        if intervention_manager is not None:
+            intervention_manager.require_access_allowed(
+                provider="euna_bonfire",
+                portal_hostname=urlparse(url).hostname,
+            )
+
+    except (ValueError, OSError, ManualInterventionRequired):
         route.abort()
         return
+
+    except Exception:
+        route.abort()
+        raise
 
     route.continue_()
 
 @contextmanager
-def browser_page():
+def browser_page(intervention_manager=None):
     """Creates an isolated browser page for inspection"""
 
     with sync_playwright() as playwright:
@@ -76,7 +92,13 @@ def browser_page():
             )
 
             try:
-                context.route("**/*", restrict_bonfire_requests)
+                context.route(
+                    "**/*", 
+                    lambda route: restrict_bonfire_requests(
+                        route,
+                        intervention_manager,
+                    ),
+                )
                 page = context.new_page()
 
                 page.set_default_timeout(15000)
