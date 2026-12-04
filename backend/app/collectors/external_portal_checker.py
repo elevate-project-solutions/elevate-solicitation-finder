@@ -11,6 +11,10 @@ import requests
 from app.collectors.esbd_external_links import (
     identify_provider,
 )
+from app.collectors.portal_sessions.intervention import (
+    InterventionReason,
+    get_intervention_reason,
+)
 
 REDIRECT_CODES = {301, 302, 303, 307, 308}
 MAX_REDIRECTS = 5
@@ -28,6 +32,14 @@ class LinkCheck:
     )
     content_type: str | None = None
     access_evidence: str | None = None
+
+    @property
+    def intervention_reason(self) -> InterventionReason | None:
+        return get_intervention_reason(self.access_status)
+
+    @property
+    def requires_manual_intervention(self) -> bool:
+        return self.intervention_reason is not None
 
 class AccessPageParser(HTMLParser):
     """Extracts visible text and auth indicators"""
