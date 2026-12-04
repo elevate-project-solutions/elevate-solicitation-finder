@@ -108,6 +108,28 @@ BOT_PROTECTION_INDICATORS = (
     "enable javascript and cookies to continue",
 )
 
+CAPTCHA_INDICATORS = (
+    "complete the captcha",
+    "solve the captcha",
+    "enter the captcha",
+    "captcha verification required",
+    "please complete the captcha",
+    "prove you're human",
+)
+
+MFA_INDICATORS = (
+    "enter your verification code",
+    "enter your authentication code",
+    "enter your one-time password",
+    "enter your one time password",
+    "enter your one-time code",
+    "enter your one time code",
+    "verify your identity with a code",
+    "approve the sign-in request",
+    "approve the sign in request",
+    "enter the code from your authenticator",
+)
+
 def validate_public_url(url):
     parsed = urlparse(url)
 
@@ -187,6 +209,20 @@ def classify_access(
         )
 
         page_text = parser.visible_text
+
+        for indicator in CAPTCHA_INDICATORS:
+            if indicator in page_text:
+                return (
+                    "captcha_required",
+                    f"Page indicator: {indicator}",
+                )
+
+        for indicator in MFA_INDICATORS:
+            if indicator in page_text:
+                return (
+                    "mfa_required",
+                    f"Page indicator: {indicator}",
+                )
 
         for indicator in BOT_PROTECTION_INDICATORS:
             if indicator in page_text:
