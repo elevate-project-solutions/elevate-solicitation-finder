@@ -473,6 +473,8 @@ class BonfireAdapter(PortalAdapter):
 
                 validate_public_url(project.url)
 
+                self._require_access_allowed(project.url)
+
                 response = page.goto(
                     project.url,
                     wait_until="domcontentloaded",
