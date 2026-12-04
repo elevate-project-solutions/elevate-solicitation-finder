@@ -10,6 +10,15 @@ from app.collectors.portal_adapters.registry import get_adapter
 from app.collectors.portal_adapters.storage import (
     save_portal_inspection,
 )
+from app.collectors.portal_sessions.intervention import (
+    ManualInterventionRequired,
+)
+from app.collectors.portal_sessions.intervention_manager import (
+    InterventionManager,
+)
+from app.collectors.portal_sessions.intervention_storage import (
+    InterventionStorage,
+)
 from app.db.session import engine
 
 logger = logging.getLogger(__name__)
@@ -71,8 +80,17 @@ def run_collection(limit: int = 5):
         len(rows),
     )
 
+    intervention_storage = InterventionStorage(engine)
+
+    intervention_manager = InterventionManager(
+        intervention_storage
+    )
+
     for row in rows:
-        adapter = get_adapter(row["provider"])
+        adapter = get_adapter(
+            row["provider"],
+            intervention_manager=intervention_manager,
+        )
 
         if adapter is None:
             continue

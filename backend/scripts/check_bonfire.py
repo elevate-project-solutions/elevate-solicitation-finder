@@ -5,6 +5,16 @@ import json
 from dataclasses import asdict
 
 from app.collectors.portal_adapters.registry import get_adapter
+from app.collectors.portal_sessions.intervention import (
+    ManualInterventionRequired,
+)
+from app.collectors.portal_sessions.intervention_manager import (
+    InterventionManager,
+)
+from app.collectors.portal_sessions.intervention_storage import (
+    InterventionStorage,
+)
+from app.db.session import engine
 
 
 def main():
@@ -16,7 +26,16 @@ def main():
 
     args = parser.parse_args()
 
-    adapter = get_adapter("euna_bonfire")
+    intervention_storage = InterventionStorage(engine)
+
+    intervention_manager = InterventionManager(
+        intervention_storage
+    )
+
+    adapter = get_adapter(
+        "euna_bonfire",
+        intervention_manager=intervention_manager,
+    )
 
     if adapter is None:
         raise RuntimeError("Bonfire adapter not registered")
