@@ -400,6 +400,20 @@ class BonfireAdapter(PortalAdapter):
                     response,
                 )
 
+                self._record_access_result(
+                    page.url,
+                    access_status,
+                )
+
+                if (
+                    urlparse(page.url).hostname
+                    != urlparse(listing_url).hostname
+                ):
+                    self._record_access_result(
+                        listing_url,
+                        access_status,
+                    )
+
                 if access_status != "reachable":
                     return PortalInspection(
                         provider=self.provider,
