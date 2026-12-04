@@ -5,6 +5,11 @@ from datetime import datetime
 from enum import StrEnum
 from uuid import UUID
 
+from app.collectors.portal_sessions.intervention import (
+    InterventionReason,
+    get_intervention_reason,
+)
+
 
 class SessionStatus(StrEnum):
     PENDING = "pending"
@@ -55,3 +60,11 @@ class PortalSession:
     last_validated_at: datetime | None = None
     last_used_at: datetime | None = None
     revoked_at: datetime | None = None
+
+    @property
+    def intervention_reason(self) -> InterventionReason | None:
+        return get_intervention_reason(self.access_status)
+
+    @property
+    def requires_manual_intervention(self) -> bool:
+        return self.intervention_reason is not None
