@@ -17,6 +17,9 @@ from app.collectors.portal_adapters.models import (
     PortalInspection,
     PortalOpportunity,
 )
+from app.collectors.portal_sessions.intervention import (
+    ManualInterventionRequired,
+)
 
 BOT_PROTECTION_INDICATORS = (
     "performing security verification",
@@ -521,6 +524,9 @@ class BonfireAdapter(PortalAdapter):
                     document_status=document_status,
                     access_evidence=evidence,
                 )
+
+        except ManualInterventionRequired:
+            raise
 
         except (PlaywrightError, OSError, ValueError):
             return PortalInspection(
