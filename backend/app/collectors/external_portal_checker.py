@@ -4,7 +4,7 @@ import ipaddress
 import socket
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
-from urllib.parse import urldefrag, urljoin, urlparse
+from urllib.parse import urldefrag, urljoin, urlparse, urlsplit
 
 import requests
 
@@ -329,7 +329,11 @@ def read_response_sample(response) -> bytes:
 
     return bytes(sample)
 
-def check_external_link(url):
+def check_external_link(
+    url,
+    *,
+    intervention_manager=None,
+):
     """Inspects external procurement access requirements"""
 
     current_url = urldefrag(url)[0]
@@ -371,6 +375,15 @@ def check_external_link(url):
                 )
             
             validate_public_url(current_url)
+
+            provider = identify_provider(current_url)
+            hostname = urlsplit(current_url).hostname
+
+            if intervention_manager is not None:
+                intervention_manager.require_access_allowed(
+                    provider=provider or "unknown",
+                    portal_hostname=hostname,
+                )
 
             visited_urls.add(current_url)
 
