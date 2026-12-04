@@ -28,6 +28,15 @@ from app.collectors.external_portal_checker import (
     LinkCheck,
     check_external_link,
 )
+from app.collectors.portal_sessions.intervention import (
+    ManualInterventionRequired,
+)
+from app.collectors.portal_sessions.intervention_manager import (
+    InterventionManager,
+)
+from app.collectors.portal_sessions.intervention_storage import (
+    InterventionStorage,
+)
 from app.db.session import engine
 
 logger = logging.getLogger(__name__)
@@ -145,6 +154,12 @@ def run_collection():
 
     total_links = 0
     failures = 0
+
+    intervention_storage = InterventionStorage(engine)
+
+    intervention_manager = InterventionManager(
+        intervention_storage
+    )
 
     for solicitation_id, solicitation_number in rows:
         try:
