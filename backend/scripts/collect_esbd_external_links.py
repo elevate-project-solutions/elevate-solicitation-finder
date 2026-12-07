@@ -209,10 +209,10 @@ def run_collection():
 
             links = list({link.url: link for link in links}.values())
 
-            checked_links = [
-                (link, check_discovered_link(link))
-                for link in links
-            ]
+            checked_links = check_solicitation_links(
+                links,
+                intervention_manager=intervention_manager,
+            )
 
             with engine.begin() as connection:
                 saved = save_external_links(
