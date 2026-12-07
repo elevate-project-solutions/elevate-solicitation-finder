@@ -427,3 +427,44 @@ def test_accepts_public_dns_address(monkeypatch):
     validate_public_url(
         "https://example.com"
     )
+
+def test_captcha_detection():
+    status, evidence = classify_access(
+        200,
+        "text/html",
+        b"<html>Please complete the CAPTCHA</html>",
+    )
+
+    assert status == "captcha_required"
+    assert evidence
+
+def test_mfa_detection():
+    status, evidence = classify_access(
+        200,
+        "text/html",
+        b"<html>Enter your verification code</html>",
+    )
+
+    assert status == "mfa_required"
+    assert evidence
+
+def test_captcha_priority():
+    status, _ = classify_access(
+        403,
+        "text/html",
+        (
+            b"<html>Verify you are human. "
+            b"Please complete the CAPTCHA.</html>"
+        ),
+    )
+
+    assert status == "captcha_required"
+
+def test_informational_mfa_content():
+    status, _ = classify_access(
+        200,
+        "text/html",
+        b"<html>We support multi-factor authentication.</html>",
+    )
+
+    assert status == "reachable"
