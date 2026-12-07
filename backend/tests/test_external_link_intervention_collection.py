@@ -9,6 +9,7 @@ from scripts.collect_esbd_external_links import (
     check_solicitation_links,
 )
 
+
 def test_blocked_link_does_not_interrupt_collection():
     manager = Mock()
 
