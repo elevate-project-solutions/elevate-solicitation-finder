@@ -44,6 +44,22 @@ def get_pending_links(limit: int):
                 WHERE l.provider = 'euna_bonfire'
                     AND s.status = 'open'
                     AND s.due_at > NOW()
+                    AND NOT EXIST (
+                        SELECT 1
+                        FROM portal_manual_interventions i
+                        WHERE i.provider = l.provider
+                            AND i.portal_hostname = LOWER(
+                                substring(
+                                    l.source_url
+                                    FROM '^https://([^/:?#]+)'
+                                )
+                            )
+                            AND i.status IN (
+                                'pending',
+                                'in_progress',
+                                'dismissed'
+                            )
+                    )
                     AND (
                         p.external_link_id IS NULL 
                         OR (
