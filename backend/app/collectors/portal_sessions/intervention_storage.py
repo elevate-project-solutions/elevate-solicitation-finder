@@ -30,7 +30,7 @@ class InterventionStorage:
         reason: InterventionReason,
         session_id: int | None = None,
     ) -> ManualIntervention:
-        hostname = portal_hostname.lower().strip():
+        hostname = portal_hostname.lower().strip()
 
         if not hostname or not provider.strip():
             raise ValueError("Provider and hostname are required")
