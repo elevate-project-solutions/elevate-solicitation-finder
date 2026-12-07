@@ -71,6 +71,29 @@ def get_pending_links(limit: int):
                             AND p.checked_at
                                 < NOW() - INTERVAL '24 hours'
                         )
+                        OR (
+                            p.access_status IN (
+                                'captcha_required',
+                                'mfa_required',
+                                'restricted',
+                                'bot_protection',
+                                'login_required',
+                                'registration_required'
+                            )
+                            AND EXISTS (
+                                SELECT 1
+                                FROM portal_manual_interventions i
+                                WHERE i.provider = l.provider
+                                    AND i.portal_hostname = LOWER(
+                                        substring(
+                                            l.source_url
+                                            FROM '^https://([^/:?#]+)'
+                                        )
+                                    )
+                                    AND i.status = 'resolved'
+                                    AND i.resolved_at > p.checked_at
+                            )
+                        )
                     )
                 ORDER BY
                     p.checked_at ASC NULLS FIRST,
