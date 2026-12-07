@@ -121,6 +121,35 @@ def check_discovered_link(
         link.url,
         intervention_manager=intervention_manager)
 
+
+def check_solicitation_links(
+    links,
+    *,
+    intervention_manager
+):
+    """Checks external links independently"""
+
+    checked_links = []
+
+    for link in links:
+        try:
+            result = check_discovered_link(
+                link,
+                intervention_manager=intervention_manager,
+            )
+
+        except ManualInterventionRequired as exc:
+            logger.info(
+                "External portal check paused: %s",
+                exc,
+            )
+
+            continue
+
+        checked_links.append((link, result))
+
+    return checked_links
+
 def run_collection():
     with engine.connect() as connection:
         rows = connection.execute(
