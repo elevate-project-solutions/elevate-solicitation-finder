@@ -5,9 +5,6 @@ import json
 from dataclasses import asdict
 
 from app.collectors.portal_adapters.registry import get_adapter
-from app.collectors.portal_sessions.intervention import (
-    ManualInterventionRequired,
-)
 from app.collectors.portal_sessions.intervention_manager import (
     InterventionManager,
 )

@@ -18,6 +18,7 @@ from app.collectors.portal_sessions.models import (
     SessionAuthorizationError,
 )
 
+
 class InterventionResolutionService:
 
     def __init__(self, engine):

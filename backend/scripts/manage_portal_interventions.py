@@ -10,6 +10,7 @@ from app.collectors.portal_sessions.intervention_storage import (
 )
 from app.db.session import engine
 
+
 def main():
     parser = argparse.ArgumentParser(
         description="Manages portal manual intervention"

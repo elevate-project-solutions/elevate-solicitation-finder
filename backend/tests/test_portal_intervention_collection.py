@@ -7,6 +7,7 @@ from scripts.collect_portal_inspections import (
     run_collection,
 )
 
+
 def test_blocked_portal_is_not_counted_as_failure():
     rows = [
         {

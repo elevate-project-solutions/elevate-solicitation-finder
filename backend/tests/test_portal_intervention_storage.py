@@ -12,6 +12,7 @@ from app.collectors.portal_sessions.intervention_storage import (
     InterventionStorage,
 )
 
+
 @pytest.fixture
 def intervention_database():
     database_url = os.environ.get("TEST_DATABASE_URL")

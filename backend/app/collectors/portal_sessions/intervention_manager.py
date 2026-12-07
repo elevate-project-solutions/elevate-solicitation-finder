@@ -6,6 +6,7 @@ from app.collectors.portal_sessions.intervention import (
     get_intervention_reason,
 )
 
+
 class InterventionManager:
     """Prevents automated access intervention is required."""
 

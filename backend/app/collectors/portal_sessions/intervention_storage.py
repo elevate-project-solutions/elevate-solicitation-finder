@@ -4,9 +4,9 @@ from sqlalchemy import text
 
 from app.collectors.portal_sessions.intervention import (
     InterventionReason,
-    InterventionStatus,
     ManualIntervention,
 )
+
 
 def row_to_intervention(row) -> ManualIntervention:
     values = dict(row)

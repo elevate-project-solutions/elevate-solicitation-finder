@@ -15,6 +15,7 @@ from app.collectors.portal_sessions.models import (
     SessionAuthorizationError,
 )
 
+
 @pytest.fixture
 def resolution_service(monkeypatch):
     service = InterventionResolutionService(

@@ -9,6 +9,7 @@ from app.collectors.portal_sessions.intervention import (
     ManualInterventionRequired,
 )
 
+
 def test_blocked_portal_receives_no_request():
     manager = Mock()
 

@@ -5,6 +5,7 @@ from app.collectors.portal_sessions.intervention import (
     get_intervention_reason,
 )
 
+
 @pytest.mark.parametrize(
     ("status", "reason"),
     [
