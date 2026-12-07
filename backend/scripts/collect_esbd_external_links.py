@@ -255,13 +255,6 @@ def run_collection():
             
             total_links += saved
 
-        except ManualInterventionRequired as exc:
-            logger.info(
-                "Portal inspecton paused: %s",
-                exc,
-            )
-            continue
-
         except Exception as exc:
             failures += 1
             logger.exception(
