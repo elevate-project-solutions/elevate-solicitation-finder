@@ -16,6 +16,9 @@ from app.collectors.portal_sessions.intervention_manager import (
 from app.collectors.portal_sessions.intervention_storage import (
     InterventionStorage,
 )
+from app.collectors.portal_sessions.intervention import (
+    ManualInterventionRequired,
+)
 from app.db.session import engine
 
 logger = logging.getLogger(__name__)
@@ -163,6 +166,14 @@ def run_collection(limit: int = 5):
                 )
                 break
 
+        except ManualInterventionRequired as exc:
+            logger.info(
+                "Link %s paused for manual intervention: %as",
+                row["external_link_id"],
+                exc,
+            )
+            continue
+        
         except Exception:
             failures += 1
 

@@ -43,7 +43,7 @@ def test_blocked_portal_is_not_counted_as_failure():
             "save_portal_inspection"
         ) as save,
         patch(
-            "scripts.collect_portal_inspection."
+            "scripts.collect_portal_inspections."
             "time.sleep"
         ),
     ):
@@ -55,4 +55,3 @@ def test_blocked_portal_is_not_counted_as_failure():
     adapter.inspect.assert_called_once()
     save.assert_not_called()
 
-    

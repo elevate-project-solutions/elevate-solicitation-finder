@@ -24,7 +24,7 @@ from app.collectors.portal_sessions.intervention import (
         (
             "access_blocked",
             InterventionReason.ACCESS_BLOCKED,
-        )
+        ),
         (
             "bot_protection",
             InterventionReason.BOT_PROTECTION,

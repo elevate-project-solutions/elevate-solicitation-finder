@@ -24,7 +24,7 @@ def resolution_service(monkeypatch):
 
     intervention = ManualIntervention(
         id=1,
-        provder="euna_bonfire",
+        provider="euna_bonfire",
         portal_hostname="agency.bonfirehub.com",
         reason=InterventionReason.CAPTCHA_REQUIRED,
         status=InterventionStatus.IN_PROGRESS,
@@ -40,7 +40,7 @@ def resolution_service(monkeypatch):
 
     monkeypatch.setattr(
         service,
-        "_transistion",
+        "_transition",
         Mock(),
     )
 
@@ -107,7 +107,7 @@ def test_start_intervention(resolution_service):
         == InterventionStatus.IN_PROGRESS
     )
 
-def test_dismiss_intervnetion(resolution_service):
+def test_dismiss_intervention(resolution_service):
     resolution_service.dismiss(
         intervention_id=1,
         user_id=1,
