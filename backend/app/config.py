@@ -39,6 +39,35 @@ class Settings(BaseSettings):
         "elevate-solicitation-finder"
     )
 
+    #Solicitation document acquisition
+    document_downloads_enabled: bool = False
+    
+    document_storage_dir: Path = Field(
+        default_factory=lambda: (
+            Path.home()
+            / ".elevate"
+            / "documents"
+        )
+    )
+
+    document_max_size_mb: int = Field(
+        default=100,
+        ge=1,
+        le=500,
+    )
+
+    document_download_timeout_seconds: int = Field(
+        default=180,
+        ge=10,
+        le=900,
+    )
+
+    document_download_max_attempts: int = Field(
+        default=3,
+        ge=1,
+        le=10,
+    )
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
