@@ -49,6 +49,9 @@ def save_esbd_attachments(
                         source_url = %s
                     WHERE document_id = %s
                         AND version_number = 1
+                        AND storage_key IS NULL
+                        AND sha256_hash IS NULL
+                        AND download_status = 'pending'
                     """,
                     (
                         attachment.filename,
