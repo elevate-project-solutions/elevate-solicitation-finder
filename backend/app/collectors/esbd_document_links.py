@@ -20,12 +20,35 @@ def extract_docx_external_links(document_bytes: bytes) -> list[ExternalLink]:
     found: dict[str, ExternalLink] = {}
 
     with zipfile.ZipFile(io.BytesIO(document_bytes)) as archive:
+        members = archive.infolist()
+
+        if len(members) > 2000:
+            raise ValueError(
+                "DOCX contains too many archive members"
+            )
+
+        if sum(
+            member.file_size
+            for member in members
+        ) > 64 * 1024 * 1024:
+            raise ValueError(
+                "DOCX uncompressed size exceeds limit"
+            )
+        
         for filename in archive.namelist():
             if not filename.startswith("word/"):
                 continue
 
             if not filename.endswith((".xml", ".rels")):
                 continue
+
+            if (
+                archive.getinfo(filename).file_size
+                > 4 * 1024 *1024
+            ):
+                raise ValueError(
+                    "DOCX XML member exceeds size limit"
+                )
 
             root = ElementTree.fromstring(archive.read(filename))
 
@@ -98,16 +121,27 @@ def collect_docx_external_links(attachment) -> list[ExternalLink]:
         url,
         timeout=30,
         stream=True,
+        allow_redirects=False,
     )
-    response.raise_for_status()
 
     document = bytearray()
 
     with response:
-        for chunk in response.iter_content(chunk_size=65536):
+        if response.status_code != 200:
+            raise ValueError(
+                "DOCX download did not return HTTP 200"
+            )
+        
+        for chunk in response.iter_content(
+            chunk_size=65536
+        ):
             document.extend(chunk)
 
             if len(document) > MAX_DOCX_SIZE:
-                raise ValueError("DOCX attachment exceeds 8 MB limit")
+                raise ValueError(
+                    "DOCX attachment exceeds 8 MB limit"
+                )
 
-    return extract_docx_external_links(bytes(document))
+    return extract_docx_external_links(
+        bytes(document)
+    )
