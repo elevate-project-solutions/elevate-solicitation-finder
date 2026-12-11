@@ -18,6 +18,12 @@ from app.collectors.document_acquisition.service import (
 from app.collectors.document_acquisition.storage import (
     DocumentFileStorage,
 )
+from app.collectors.portal_sessions.intervention_manager import (
+    InterventionManager,
+)
+from app.collectors.portal_sessions.intervention_storage import (
+    InterventionStorage,
+)
 from app.config import get_settings
 from app.db.session import engine
 
@@ -148,16 +154,20 @@ def main() -> None:
         action="store_true",
     )
 
-    args = parser.error(
-        "Limit must be between 1 and 20"
-    )
+    args = parser.parse_args()
+
+    if not 1 <= args.limit <= 20:
+        parser.error(
+            "Limit must be between 1 and 20"
+        )
 
     intervention_manager = None
 
     if not args.dry_run:
-        parser.error(
-            "Configure the existing intervention manager "
-            "before enabling live collection"
+        intervention_storage = InterventionStorage(engine)
+
+        intervention_manager = InterventionManager(
+            intervention_storage
         )
 
     run_collection(

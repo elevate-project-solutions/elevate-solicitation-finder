@@ -24,7 +24,7 @@ def get_pending_documents(
                 sd.solicitation_id,
                 dv.file_name,
                 dv.source_url
-            FROM document_version dv
+            FROM document_versions dv
             JOIN solicitation_documents sd
                 ON sd.id = dv.document_id
             JOIN solicitations s
@@ -37,7 +37,7 @@ def get_pending_documents(
                 AND (
                     dv.download_status = 'pending'
                     OR (
-                        dv.download_status = 'failed
+                        dv.download_status = 'failed'
                         AND dv.download_retryable = TRUE
                         AND dv.next_download_attempt_at
                             <=NOW()
