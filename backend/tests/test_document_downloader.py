@@ -184,7 +184,7 @@ def test_unapproved_redirect(downloader):
             f"{MODULE}.validate_public_url"
         ),
         patch(
-            f"{MODULE}.request.Session"
+            f"{MODULE}.requests.Session"
         ) as mock_session,
     ):
         session = configure_session(

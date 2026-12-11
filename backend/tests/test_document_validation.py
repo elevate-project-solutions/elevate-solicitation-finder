@@ -161,7 +161,7 @@ def test_macro_enables_office_file(tmp_path):
 
     with zipfile.ZipFile(path, "w") as archive:
         archive.writestr(
-            "[Content_types].xml",
+            "[Content_Types].xml",
             "<Types/>",
         )
 

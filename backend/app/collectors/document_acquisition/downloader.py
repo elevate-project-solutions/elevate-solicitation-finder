@@ -50,7 +50,7 @@ ESBD_DOWNLOAD_HOSTS = frozenset(
 )
 
 class DocumentDownloader:
-    def __init(
+    def __init__(
         self,
         storage: DocumentFileStorage,
         *,
@@ -61,7 +61,7 @@ class DocumentDownloader:
     ):
         self.storage = storage
         self.max_size_bytes = max_size_bytes
-        self.timeout_seconds = timeout_seconds,
+        self.timeout_seconds = timeout_seconds
         self.intervention_manager = (
             intervention_manager
         )

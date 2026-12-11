@@ -114,7 +114,7 @@ class DocumentAcquisitionService:
                 return AcquisitionResult(
                     version_id=version_id,
                     status=DownloadStatus.DOWNLOADED,
-                    storage_key=self.storage.storage_key,
+                    storage_key=stored.storage_key,
                 )
 
             except DocumentAccessBlockedError:

@@ -109,4 +109,4 @@ def test_insecure_storage_directory(tmp_path):
     with pytest.raises(
         DocumentStorageError
     ):
-        storage.initalize()
+        storage.initialize()
