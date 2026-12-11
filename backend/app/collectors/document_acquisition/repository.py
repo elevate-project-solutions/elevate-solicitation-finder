@@ -128,7 +128,7 @@ def record_attempt(
             """
             UPDATE document_versions
             SET
-                download_attempt_coount =
+                download_attempt_count =
                     download_attempt_count + 1,
                 last_download_attempt_at = NOW()
             WHERE id = :version_id
@@ -152,7 +152,7 @@ def save_downloaded_document(
                 storage_key = :storage_key,
                 sha256_hash = :sha256_hash,
                 mime_type = :mime_type,
-                file_sizy_bytes = :file_size,
+                file_size_bytes = :file_size,
                 retrieved_at = NOW(),
                 download_status = 'downloaded',
                 download_error = NULL,
