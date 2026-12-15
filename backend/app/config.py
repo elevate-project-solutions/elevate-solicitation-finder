@@ -58,6 +58,15 @@ class Settings(BaseSettings):
         le=10,
     )
 
+    # ZIP archive extraction
+    archive_extraction_enabled: bool = False
+
+    archive_extraction_max_attempts: int = Field(
+        default=3,
+        ge=1,
+        le=10,
+    )
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
