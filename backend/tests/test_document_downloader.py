@@ -281,29 +281,29 @@ def test_content_length_exceeds_limit(downloader):
         with pytest.raises(DocumentTooLargeError):
             downloader.download(URL)
 
-    def test_content_length_mismatch(downloader):
-        content = b"%PDF-1.7 test"
+def test_content_length_mismatch(downloader):
+    content = b"%PDF-1.7 test"
 
-        response = make_response(
-            chunks=[content],
-            headers={
-                "Content-Type": "application/pdf",
-                "Content_Length": str(len(content) + 10),
-            },
+    response = make_response(
+        chunks=[content],
+        headers={
+            "Content-Type": "application/pdf",
+            "Content_Length": str(len(content) + 10),
+        },
+    )
+
+    with (
+        patch(
+            f"{MODULE}.validate_pubklic_url"
+        ),
+        patch(
+            f"{MODULE}.requests.Session"
+        ) as mock_session,
+    ):
+        configure_session(
+            mock_session,
+            response,
         )
 
-        with (
-            patch(
-                f"{MODULE}.validate_pubklic_url"
-            ),
-            patch(
-                f"{MODULE}.requests.Session"
-            ) as mock_session,
-        ):
-            configure_session(
-                mock_session,
-                response,
-            )
-
-            with pytest.raises(DocumentDownloadError):
-                downloader.download(URL)
+        with pytest.raises(DocumentDownloadError):
+            downloader.download(URL)
