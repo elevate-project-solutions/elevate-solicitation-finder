@@ -266,3 +266,8 @@ dist/
 
 # macOS
 .DS_Store
+
+# Downloaded solicitation documents
+.document_storage/
+.downloads/
+*.download.part
