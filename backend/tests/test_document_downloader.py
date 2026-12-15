@@ -223,3 +223,32 @@ def test_retryable_http_failure(downloader):
             downloader.download(URL)
 
     assert error.value.retryable is True
+
+def test_valid_content_length(downloader):
+    content = b"%PDF-1.7 test"
+
+    response = make_response(
+        chunks=[content],
+        headers={
+            "Content-Type": "application/pdf",
+            "Content-Length": str(len(content)),
+        },
+    )
+
+    with (
+        patch(
+            f"{MODULE}.validate_public_url"
+        ),
+        patch(
+            f"{MODULE}.requests.Session"
+        ) as mock_session,
+    ):
+        configure_session(
+            mock_session,
+            response,
+        )
+
+        result = downloader.download(URL)
+
+        assert result.file_size_bytes == len(content)
+        assert result.temporary_path.read_bytes() == content
