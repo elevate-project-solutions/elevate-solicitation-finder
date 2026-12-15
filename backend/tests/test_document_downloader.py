@@ -288,13 +288,13 @@ def test_content_length_mismatch(downloader):
         chunks=[content],
         headers={
             "Content-Type": "application/pdf",
-            "Content_Length": str(len(content) + 10),
+            "Content-Length": str(len(content) + 10),
         },
     )
 
     with (
         patch(
-            f"{MODULE}.validate_pubklic_url"
+            f"{MODULE}.validate_public_url"
         ),
         patch(
             f"{MODULE}.requests.Session"
