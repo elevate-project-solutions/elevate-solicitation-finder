@@ -12,6 +12,7 @@ class DocumentFormat(StrEnum):
     CSV = "csv"
     ZIP = "zip"
 
+
 class DownloadStatus(StrEnum):
     PENDING = "pending"
     DOWNLOADED = "downloaded"
@@ -19,20 +20,26 @@ class DownloadStatus(StrEnum):
     BLOCKED = "blocked"
     UNSUPPORTED = "unsupported"
 
+
 class DocumentAcquistionError(Exception):
     """Base exception for document acquisition"""
+
 
 class DocumentValidationError(DocumentAcquistionError):
     pass
 
+
 class UnsupportedDocumentError(DocumentValidationError):
     pass
+
 
 class DocumentTooLargeError(DocumentValidationError):
     pass
 
+
 class DocumentStorageError(DocumentAcquistionError):
     pass
+
 
 class DocumentDownloadError(DocumentAcquistionError):
     def __init__(
@@ -44,8 +51,10 @@ class DocumentDownloadError(DocumentAcquistionError):
         super().__init__(message)
         self.retryable = retryable
 
+
 class DocumentAccessBlockedError(DocumentAcquistionError):
     pass
+
 
 @dataclass(frozen=True)
 class ValidatedDocument:
@@ -53,10 +62,12 @@ class ValidatedDocument:
     mime_type: str
     extension: str
 
+
 @dataclass(frozen=True)
 class DownloadedDocument:
     temporary_path: Path
     file_size_bytes: int
+
 
 @dataclass(frozen=True)
 class StoredDocument:
@@ -65,6 +76,7 @@ class StoredDocument:
     file_size_bytes: str
     mime_type: str
 
+
 @dataclass(frozen=True)
 class DocumentCandidate:
     version_id: int
@@ -72,6 +84,7 @@ class DocumentCandidate:
     solicitation_id: int
     file_name: str
     source_url: str
+
 
 @dataclass(frozen=True)
 class AcquisitionResult:

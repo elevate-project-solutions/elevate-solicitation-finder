@@ -16,9 +16,10 @@ def get_pending_documents(
     max_attempts: int,
     min_days_until_deadline: int,
 ) -> list[DocumentCandidate]:
-    rows = connection.execute(
-        text(
-            """
+    rows = (
+        connection.execute(
+            text(
+                """
             SELECT
                 dv.id AS version_id,
                 dv.document_id,
@@ -59,18 +60,19 @@ def get_pending_documents(
             ORDER BY s.due_at, dv.id
             LIMIT :limit
             """
-        ),
-        {
-            "limit": limit,
-            "max_attempts": max_attempts,
-            "min_days": min_days_until_deadline,
-        },
-    ).mappings().all()
+            ),
+            {
+                "limit": limit,
+                "max_attempts": max_attempts,
+                "min_days": min_days_until_deadline,
+            },
+        )
+        .mappings()
+        .all()
+    )
 
-    return [
-        DocumentCandidate(**dict(row))
-        for row in rows
-    ]
+    return [DocumentCandidate(**dict(row)) for row in rows]
+
 
 def lock_candidate(
     connection,
@@ -78,9 +80,10 @@ def lock_candidate(
     version_id: int,
     max_attempts: int,
 ) -> DocumentCandidate | None:
-    row = connection.execute(
-        text(
-            """
+    row = (
+        connection.execute(
+            text(
+                """
             SELECT
                 dv.id AS version_id,
                 dv.document_id,
@@ -107,17 +110,21 @@ def lock_candidate(
                 )
             FOR UPDATe OF dv SKIP LOCKED
             """
-        ),
-        {
-            "version_id": version_id,
-            "max_attempts": max_attempts,
-        },
-    ).mappings().one_or_none()
+            ),
+            {
+                "version_id": version_id,
+                "max_attempts": max_attempts,
+            },
+        )
+        .mappings()
+        .one_or_none()
+    )
 
     if row is None:
         return None
 
     return DocumentCandidate(**dict(row))
+
 
 def record_attempt(
     connection,
@@ -138,6 +145,7 @@ def record_attempt(
         ),
         {"version_id": version_id},
     ).scalar_one()
+
 
 def save_downloaded_document(
     connection,
@@ -171,6 +179,7 @@ def save_downloaded_document(
         },
     )
 
+
 def save_download_failure(
     connection,
     *,
@@ -182,23 +191,18 @@ def save_download_failure(
     max_attempts: int,
 ) -> None:
     can_retry = (
-        retryable
-        and attempt_count < max_attempts
-        and status == DownloadStatus.FAILED
+        retryable and attempt_count < max_attempts and status == DownloadStatus.FAILED
     )
 
     next_attempt = None
 
     if can_retry:
         delay_minutes = min(
-            60 * ( 2 ** (attempt_count -1 )),
+            60 * (2 ** (attempt_count - 1)),
             1440,
         )
 
-        next_attempt = (
-            datetime.now(UTC)
-            + timedelta(minutes=delay_minutes)
-        )
+        next_attempt = datetime.now(UTC) + timedelta(minutes=delay_minutes)
 
     connection.execute(
         text(

@@ -33,14 +33,7 @@ from app.collectors.portal_sessions.intervention import (
 
 SAMPLE_SIZE = 256 * 1024
 
-RETRYABLE_HTTP_STATUSES = {
-    408,
-    429,
-    500,
-    502,
-    503,
-    504
-}
+RETRYABLE_HTTP_STATUSES = {408, 429, 500, 502, 503, 504}
 
 ESBD_DOWNLOAD_HOSTS = frozenset(
     {
@@ -48,6 +41,7 @@ ESBD_DOWNLOAD_HOSTS = frozenset(
         "www.txsmartbuy.gov",
     }
 )
+
 
 class DocumentDownloader:
     def __init__(
@@ -62,9 +56,7 @@ class DocumentDownloader:
         self.storage = storage
         self.max_size_bytes = max_size_bytes
         self.timeout_seconds = timeout_seconds
-        self.intervention_manager = (
-            intervention_manager
-        )
+        self.intervention_manager = intervention_manager
         self.allowed_hosts = allowed_hosts
 
     def validate_destination(
@@ -74,14 +66,12 @@ class DocumentDownloader:
         hostname = urlparse(url).hostname
 
         if hostname not in self.allowed_hosts:
-            raise DocumentDownloadError(
-                "Download hostname is not approved"
-            )
-        
+            raise DocumentDownloadError("Download hostname is not approved")
+
         validate_public_url(url)
 
         return hostname
-    
+
     def check_access(
         self,
         hostname: str,
@@ -109,9 +99,7 @@ class DocumentDownloader:
         self,
         url: str,
     ) -> DownloadedDocument:
-        temporary_path = (
-            self.storage.create_temporary_path()
-        )
+        temporary_path = self.storage.create_temporary_path()
 
         completed = False
 
@@ -126,25 +114,16 @@ class DocumentDownloader:
                 session.trust_env = False
 
                 for _ in range(MAX_REDIRECTS + 1):
-                    if (
-                        time.monotonic() - started
-                        > self.timeout_seconds
-                    ):
+                    if time.monotonic() - started > self.timeout_seconds:
                         raise DocumentDownloadError(
                             "Download time limit exceeded",
                             retryable=True,
                         )
 
                     if current_url in visited:
-                        raise DocumentDownloadError(
-                            "Download redirect loop"
-                        )
+                        raise DocumentDownloadError("Download redirect loop")
 
-                    hostname = (
-                        self.validate_destination(
-                            current_url
-                        )
-                    )
+                    hostname = self.validate_destination(current_url)
 
                     self.check_access(
                         hostname,
@@ -161,9 +140,7 @@ class DocumentDownloader:
                         allow_redirects=False,
                         timeout=(5, 15),
                         headers={
-                            "User-Agent": (
-                                "ElevateSolicitationFinder/0.1"
-                            ),
+                            "User-Agent": ("ElevateSolicitationFinder/0.1"),
                             "Accept": "*/*",
                             "Accept-Encoding": "identity",
                         },
@@ -171,15 +148,13 @@ class DocumentDownloader:
                         status = response.status_code
 
                         if status in REDIRECT_CODES:
-                            location = response.headers.get(
-                                "Location"
-                            )
+                            location = response.headers.get("Location")
 
                             if not location:
                                 raise DocumentDownloadError(
                                     "Redirect missing destination"
                                 )
-                            
+
                             current_url = urldefrag(
                                 urljoin(
                                     current_url,
@@ -189,24 +164,17 @@ class DocumentDownloader:
 
                             continue
 
-                        content_type = (
-                            response.headers.get(
-                                "Content-Type",
-                                "",
-                            )
+                        content_type = response.headers.get(
+                            "Content-Type",
+                            "",
                         )
 
-                        chunks = response.iter_content(
-                            chunk_size=65536
-                        )
+                        chunks = response.iter_content(chunk_size=65536)
 
                         sample = bytearray()
 
                         while len(sample) < SAMPLE_SIZE:
-                            if (
-                                time.monotonic() - started
-                                > self.timeout_seconds
-                            ):
+                            if time.monotonic() - started > self.timeout_seconds:
                                 raise DocumentDownloadError(
                                     "Download time limit exceeded",
                                     retryable=True,
@@ -219,10 +187,7 @@ class DocumentDownloader:
 
                             sample.extend(chunk)
 
-                            if (
-                                len(sample)
-                                > self.max_size_bytes
-                            ):
+                            if len(sample) > self.max_size_bytes:
                                 raise DocumentTooLargeError(
                                     "Document exceeds size limit"
                                 )
@@ -233,9 +198,7 @@ class DocumentDownloader:
                             bytes(sample),
                         )
 
-                        if get_intervention_reason(
-                            access_status
-                        ) is not None:
+                        if get_intervention_reason(access_status) is not None:
                             self.record_restriction(
                                 current_url,
                                 access_status,
@@ -246,7 +209,7 @@ class DocumentDownloader:
                                     url,
                                     access_status,
                                 )
-                            
+
                             raise DocumentAccessBlockedError(
                                 "Manual intervention required"
                             )
@@ -254,18 +217,10 @@ class DocumentDownloader:
                         if status != 200:
                             raise DocumentDownloadError(
                                 f"Download returned HTTP {status}",
-                                retryable=(
-                                    status
-                                    in RETRYABLE_HTTP_STATUSES
-                                ),
+                                retryable=(status in RETRYABLE_HTTP_STATUSES),
                             )
 
-                        media_type = (
-                            content_type
-                            .split(";")[0]
-                            .strip()
-                            .lower()
-                        )
+                        media_type = content_type.split(";")[0].strip().lower()
 
                         if media_type in {
                             "text/html",
@@ -275,47 +230,31 @@ class DocumentDownloader:
                                 "HTML returned instead of document"
                             )
 
-                        content_length = (
-                            response.headers.get(
-                                "Content-Length"
-                            )
-                        )
+                        content_length = response.headers.get("Content-Length")
 
                         if content_length:
                             try:
-                                expected_size = int(
-                                    content_length
-                                )
+                                expected_size = int(content_length)
                             except ValueError:
                                 raise DocumentDownloadError(
                                     "Invalid Content-Length"
                                 ) from None
-                            
-                            if expected_size < 0:
-                                raise DocumentDownloadError(
-                                    "Invalid Content-Length"
-                                )
 
-                            if (
-                                expected_size
-                                > self.max_size_bytes
-                            ):
+                            if expected_size < 0:
+                                raise DocumentDownloadError("Invalid Content-Length")
+
+                            if expected_size > self.max_size_bytes:
                                 raise DocumentTooLargeError(
                                     "Document exceeds size limit"
                                 )
 
                         total = len(sample)
 
-                        with temporary_path.open(
-                            "wb"
-                        ) as file:
+                        with temporary_path.open("wb") as file:
                             file.write(sample)
 
                             for chunk in chunks:
-                                if (
-                                    time.monotonic() - started
-                                    > self.timeout_seconds
-                                ):
+                                if time.monotonic() - started > self.timeout_seconds:
                                     raise DocumentDownloadError(
                                         "Download time limit exceeded",
                                         retryable=True,
@@ -323,10 +262,7 @@ class DocumentDownloader:
 
                                 total += len(chunk)
 
-                                if (
-                                    total
-                                    > self.max_size_bytes
-                                ):
+                                if total > self.max_size_bytes:
                                     raise DocumentTooLargeError(
                                         "Document exceeds size limit"
                                     )
@@ -337,15 +273,11 @@ class DocumentDownloader:
                             os.fsync(file.fileno())
 
                         if total == 0:
-                            raise DocumentDownloadError(
-                                "Empty document response"
-                            )
+                            raise DocumentDownloadError("Empty document response")
 
                         if (
                             content_length
-                            and not response.headers.get(
-                                "Content-Encoding"
-                            )
+                            and not response.headers.get("Content-Encoding")
                             and total != expected_size
                         ):
                             raise DocumentDownloadError(
@@ -360,19 +292,15 @@ class DocumentDownloader:
                             file_size_bytes=total,
                         )
 
-                raise DocumentDownloadError(
-                    "Download redirect limit exceeded"
-                )
+                raise DocumentDownloadError("Download redirect limit exceeded")
 
         except ManualInterventionRequired:
             raise DocumentAccessBlockedError(
                 "Existing manual intervention blocks download"
             ) from None
-        
+
         except requests.exceptions.SSLError:
-            raise DocumentDownloadError(
-                "TLS verification failed"
-            ) from None
+            raise DocumentDownloadError("TLS verification failed") from None
 
         except requests.RequestException:
             raise DocumentDownloadError(
@@ -381,18 +309,13 @@ class DocumentDownloader:
             ) from None
 
         except ValueError:
-            raise DocumentDownloadError(
-                "Invalid download destination"
-            ) from None
+            raise DocumentDownloadError("Invalid download destination") from None
 
         except OSError:
             raise DocumentDownloadError(
-                "Download I/O failure",
-                retryable=True
+                "Download I/O failure", retryable=True
             ) from None
 
         finally:
             if not completed:
-                temporary_path.unlink(
-                    missing_ok=True
-                )
+                temporary_path.unlink(missing_ok=True)

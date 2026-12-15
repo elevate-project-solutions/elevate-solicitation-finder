@@ -41,9 +41,7 @@ class DocumentAcquisitionService:
         version_id: int,
     ) -> AcquisitionResult | None:
         if not self.enabled:
-            raise DocumentDownloadError(
-                "Document acquisition is disabled"
-            )
+            raise DocumentDownloadError("Document acquisition is disabled")
 
         temporary_path = None
 
@@ -85,15 +83,9 @@ class DocumentAcquisitionService:
                 )
 
             try:
-                downloaded = (
-                    self.downloader.download(
-                        candidate.source_url
-                    )
-                )
+                downloaded = self.downloader.download(candidate.source_url)
 
-                temporary_path = (
-                    downloaded.temporary_path
-                )
+                temporary_path = downloaded.temporary_path
 
                 validation = validate_document(
                     temporary_path,
@@ -152,6 +144,4 @@ class DocumentAcquisitionService:
 
             finally:
                 if temporary_path is not None:
-                    temporary_path.unlink(
-                        missing_ok=True
-                    )
+                    temporary_path.unlink(missing_ok=True)

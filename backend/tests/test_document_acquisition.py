@@ -15,16 +15,12 @@ from app.collectors.document_acquisition.storage import (
     DocumentFileStorage,
 )
 
-MODULE = (
-    "app.collectors.document_acquisition.service"
-)
+MODULE = "app.collectors.document_acquisition.service"
 
 
 @pytest.fixture
 def service(tmp_path):
-    storage = DocumentFileStorage(
-        tmp_path / "documents"
-    )
+    storage = DocumentFileStorage(tmp_path / "documents")
 
     return DocumentAcquisitionService(
         MagicMock(),
@@ -38,9 +34,7 @@ def service(tmp_path):
 def test_disabled_acquisition(service):
     service.enabled = False
 
-    with pytest.raises(
-        DocumentDownloadError
-    ):
+    with pytest.raises(DocumentDownloadError):
         service.acquire(1)
 
     service.engine.begin.assert_not_called()
@@ -62,9 +56,7 @@ def test_successful_acquisition(service):
         document_id=1,
         solicitation_id=1,
         file_name="test.pdf",
-        source_url=(
-            "https://www.txsmartbuy.gov/test.pdf"
-        ),
+        source_url=("https://www.txsmartbuy.gov/test.pdf"),
     )
 
     path = service.storage.create_temporary_path()
@@ -73,11 +65,9 @@ def test_successful_acquisition(service):
 
     path.write_bytes(content)
 
-    service.downloader.download.return_value = (
-        DownloadedDocument(
-            temporary_path=path,
-            file_size_bytes=len(content),
-        )
+    service.downloader.download.return_value = DownloadedDocument(
+        temporary_path=path,
+        file_size_bytes=len(content),
     )
 
     with (
@@ -89,15 +79,11 @@ def test_successful_acquisition(service):
             f"{MODULE}.record_attempt",
             return_value=1,
         ),
-        patch(
-            f"{MODULE}.save_downloaded_document"
-        ) as save_document,
+        patch(f"{MODULE}.save_downloaded_document") as save_document,
     ):
         result = service.acquire(1)
 
-    assert result.status == (
-        DownloadStatus.DOWNLOADED
-    )
+    assert result.status == (DownloadStatus.DOWNLOADED)
 
     assert result.storage_key is not None
 
@@ -112,16 +98,12 @@ def test_retryable_failure(service):
         document_id=1,
         solicitation_id=1,
         file_name="test.pdf",
-        source_url=(
-            "https://www.txsmartbuy.gov/test.pdf"
-        ),
+        source_url=("https://www.txsmartbuy.gov/test.pdf"),
     )
 
-    service.downloader.download.side_effect = (
-        DocumentDownloadError(
-            "Temporary HTTP failure",
-            retryable=True,
-        )
+    service.downloader.download.side_effect = DocumentDownloadError(
+        "Temporary HTTP failure",
+        retryable=True,
     )
 
     with (
@@ -133,15 +115,10 @@ def test_retryable_failure(service):
             f"{MODULE}.record_attempt",
             return_value=1,
         ),
-        patch(
-            f"{MODULE}.save_download_failure"
-        ) as save_failure,
+        patch(f"{MODULE}.save_download_failure") as save_failure,
     ):
         result = service.acquire(1)
 
     assert result.status == DownloadStatus.FAILED
 
-    assert (
-        save_failure.call_args.kwargs["retryable"]
-        is True
-    )
+    assert save_failure.call_args.kwargs["retryable"] is True

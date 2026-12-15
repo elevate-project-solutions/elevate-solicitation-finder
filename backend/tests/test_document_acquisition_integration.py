@@ -23,9 +23,7 @@ def test_document_acquisition_lifecycle(
 ):
     document_id = None
 
-    storage = DocumentFileStorage(
-        tmp_path / "documents"
-    )
+    storage = DocumentFileStorage(tmp_path / "documents")
 
     downloader = MagicMock()
 
@@ -37,11 +35,7 @@ def test_document_acquisition_lifecycle(
         max_size_bytes=1024 * 1024,
     )
 
-    content = (
-        b"%PDF-1.7\n"
-        b"Synthetic integration document\n"
-        b"%%EOF"
-    )
+    content = b"%PDF-1.7\nSynthetic integration document\n%%EOF"
 
     try:
         with engine.begin() as connection:
@@ -57,9 +51,7 @@ def test_document_acquisition_lifecycle(
             ).scalar_one_or_none()
 
             if solicitation_id is None:
-                pytest.skip(
-                    "No development solicitation available"
-                )
+                pytest.skip("No development solicitation available")
 
             document_id = connection.execute(
                 text(
@@ -81,9 +73,7 @@ def test_document_acquisition_lifecycle(
                 ),
                 {
                     "solicitation_id": solicitation_id,
-                    "source_file_id": (
-                        f"integration-{uuid4()}"
-                    ),
+                    "source_file_id": (f"integration-{uuid4()}"),
                 },
             ).scalar_one()
 
@@ -108,8 +98,7 @@ def test_document_acquisition_lifecycle(
                 {
                     "document_id": document_id,
                     "source_url": (
-                        "https://www.txsmartbuy.gov/"
-                        "synthetic-integration.pdf"
+                        "https://www.txsmartbuy.gov/synthetic-integration.pdf"
                     ),
                 },
             ).scalar_one()
@@ -118,30 +107,30 @@ def test_document_acquisition_lifecycle(
 
         path.write_bytes(content)
 
-        downloader.download.return_value = (
-            DownloadedDocument(
-                temporary_path=path,
-                file_size_bytes=len(content),
-            )
+        downloader.download.return_value = DownloadedDocument(
+            temporary_path=path,
+            file_size_bytes=len(content),
         )
 
         result = service.acquire(version_id)
 
-        assert result.status == (
-            DownloadStatus.DOWNLOADED
-        )
+        assert result.status == (DownloadStatus.DOWNLOADED)
 
         with engine.connect() as connection:
-            row = connection.execute(
-                text(
-                    """
+            row = (
+                connection.execute(
+                    text(
+                        """
                     SELECT *
                     FROM document_versions
                     WHERE id = :version_id
                     """
-                ),
-                {"version_id": version_id},
-            ).mappings().one()
+                    ),
+                    {"version_id": version_id},
+                )
+                .mappings()
+                .one()
+            )
 
         assert row["download_status"] == "downloaded"
 
@@ -155,9 +144,7 @@ def test_document_acquisition_lifecycle(
 
         assert row["storage_key"] == result.storage_key
 
-        stored_path = storage.get_path(
-            row["storage_key"]
-        )
+        stored_path = storage.get_path(row["storage_key"])
 
         assert stored_path.read_bytes() == content
 

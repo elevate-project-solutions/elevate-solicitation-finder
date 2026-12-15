@@ -18,15 +18,11 @@ class Settings(BaseSettings):
     openai_ai_key: str | None = None
     database_url: str | None = None
 
-    #Authorized procurement portal sessions
+    # Authorized procurement portal sessions
     portal_sessions_enabled: bool = False
 
     portal_session_storage_dir: Path = Field(
-        default_factory=lambda: (
-            Path.home()
-            / ".elevate"
-            / "portal_sessions"
-        )
+        default_factory=lambda: Path.home() / ".elevate" / "portal_sessions"
     )
 
     portal_session_max_age_hours: int = Field(
@@ -35,19 +31,13 @@ class Settings(BaseSettings):
         le=168,
     )
 
-    portal_session_keyring_service: str = (
-        "elevate-solicitation-finder"
-    )
+    portal_session_keyring_service: str = "elevate-solicitation-finder"
 
-    #Solicitation document acquisition
+    # Solicitation document acquisition
     document_downloads_enabled: bool = False
-    
+
     document_storage_dir: Path = Field(
-        default_factory=lambda: (
-            Path.home()
-            / ".elevate"
-            / "documents"
-        )
+        default_factory=lambda: Path.home() / ".elevate" / "documents"
     )
 
     document_max_size_mb: int = Field(

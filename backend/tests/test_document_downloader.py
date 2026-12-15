@@ -15,25 +15,21 @@ from app.collectors.document_acquisition.storage import (
     DocumentFileStorage,
 )
 
-MODULE = (
-    "app.collectors.document_acquisition.downloader"
-)
+MODULE = "app.collectors.document_acquisition.downloader"
 
-URL = (
-    "https://www.txsmartbuy.gov/test.pdf"
-)
+URL = "https://www.txsmartbuy.gov/test.pdf"
+
 
 @pytest.fixture
 def downloader(tmp_path):
     return DocumentDownloader(
-        DocumentFileStorage(
-            tmp_path / "documents"
-        ),
+        DocumentFileStorage(tmp_path / "documents"),
         max_size_bytes=1024,
         timeout_seconds=30,
         intervention_manager=MagicMock(),
         allowed_hosts=ESBD_DOWNLOAD_HOSTS,
     )
+
 
 def make_response(
     *,
@@ -51,23 +47,20 @@ def make_response(
         **(headers or {}),
     }
 
-    response.iter_content.return_value = iter(
-        chunks or []
-    )
+    response.iter_content.return_value = iter(chunks or [])
 
     response.__enter__.return_value = response
 
     return response
 
+
 def configure_session(mock_session, response):
-    session = (
-        mock_session.return_value
-        .__enter__.return_value
-    )
+    session = mock_session.return_value.__enter__.return_value
 
     session.get.return_value = response
 
     return session
+
 
 def test_download_pdf(downloader):
     content = b"%PDF-1.7 test"
@@ -77,12 +70,8 @@ def test_download_pdf(downloader):
     )
 
     with (
-        patch(
-            f"{MODULE}.validate_public_url"
-        ),
-        patch(
-            f"{MODULE}.requests.Session"
-        ) as mock_session,
+        patch(f"{MODULE}.validate_public_url"),
+        patch(f"{MODULE}.requests.Session") as mock_session,
     ):
         configure_session(
             mock_session,
@@ -93,20 +82,15 @@ def test_download_pdf(downloader):
 
     assert result.file_size_bytes == len(content)
 
-    assert (
-        result.temporary_path.read_bytes()
-        == content
-    )
+    assert result.temporary_path.read_bytes() == content
 
     result.temporary_path.unlink()
 
+
 def test_unapproved_hostname(downloader):
-    with pytest.raises(
-        DocumentDownloadError
-    ):
-        downloader.download(
-            "https://example.com/test.pdf"
-        )
+    with pytest.raises(DocumentDownloadError):
+        downloader.download("https://example.com/test.pdf")
+
 
 def test_size_limit(downloader):
     response = make_response(
@@ -114,29 +98,19 @@ def test_size_limit(downloader):
     )
 
     with (
-        patch(
-            f"{MODULE}.validate_public_url"
-        ),
-        patch(
-            f"{MODULE}.requests.Session"
-        ) as mock_session,
+        patch(f"{MODULE}.validate_public_url"),
+        patch(f"{MODULE}.requests.Session") as mock_session,
     ):
         configure_session(
             mock_session,
             response,
         )
 
-        with pytest.raises(
-            DocumentTooLargeError
-        ):
+        with pytest.raises(DocumentTooLargeError):
             downloader.download(URL)
 
-    assert not list(
-        (
-            downloader.storage.root
-            / "temporary"
-        ).iterdir()
-    )
+    assert not list((downloader.storage.root / "temporary").iterdir())
+
 
 def test_login_required(downloader):
     response = make_response(
@@ -146,58 +120,40 @@ def test_login_required(downloader):
     )
 
     with (
-        patch(
-            f"{MODULE}.validate_public_url"
-        ),
-        patch(
-            f"{MODULE}.requests.Session"
-        ) as mock_session,
+        patch(f"{MODULE}.validate_public_url"),
+        patch(f"{MODULE}.requests.Session") as mock_session,
     ):
         configure_session(
             mock_session,
             response,
         )
 
-        with pytest.raises(
-            DocumentAccessBlockedError
-        ):
+        with pytest.raises(DocumentAccessBlockedError):
             downloader.download(URL)
 
-    (
-        downloader.intervention_manager
-        .record_access_result
-        .assert_called()
-    )
+    (downloader.intervention_manager.record_access_result.assert_called())
+
 
 def test_unapproved_redirect(downloader):
     response = make_response(
         status=302,
-        headers={
-            "Location": (
-                "https://example.com/test.pdf"
-            )
-        },
+        headers={"Location": ("https://example.com/test.pdf")},
     )
 
     with (
-        patch(
-            f"{MODULE}.validate_public_url"
-        ),
-        patch(
-            f"{MODULE}.requests.Session"
-        ) as mock_session,
+        patch(f"{MODULE}.validate_public_url"),
+        patch(f"{MODULE}.requests.Session") as mock_session,
     ):
         session = configure_session(
             mock_session,
             response,
         )
 
-        with pytest.raises(
-            DocumentDownloadError
-        ):
+        with pytest.raises(DocumentDownloadError):
             downloader.download(URL)
 
         assert session.get.call_count == 1
+
 
 def test_retryable_http_failure(downloader):
     response = make_response(
@@ -205,24 +161,19 @@ def test_retryable_http_failure(downloader):
     )
 
     with (
-        patch(
-            f"{MODULE}.validate_public_url"
-        ),
-        patch(
-            f"{MODULE}.requests.Session"
-        ) as mock_session,
+        patch(f"{MODULE}.validate_public_url"),
+        patch(f"{MODULE}.requests.Session") as mock_session,
     ):
         configure_session(
             mock_session,
             response,
         )
 
-        with pytest.raises(
-            DocumentDownloadError
-        ) as error:
+        with pytest.raises(DocumentDownloadError) as error:
             downloader.download(URL)
 
     assert error.value.retryable is True
+
 
 def test_valid_content_length(downloader):
     content = b"%PDF-1.7 test"
@@ -236,12 +187,8 @@ def test_valid_content_length(downloader):
     )
 
     with (
-        patch(
-            f"{MODULE}.validate_public_url"
-        ),
-        patch(
-            f"{MODULE}.requests.Session"
-        ) as mock_session,
+        patch(f"{MODULE}.validate_public_url"),
+        patch(f"{MODULE}.requests.Session") as mock_session,
     ):
         configure_session(
             mock_session,
@@ -253,6 +200,7 @@ def test_valid_content_length(downloader):
         assert result.file_size_bytes == len(content)
         assert result.temporary_path.read_bytes() == content
 
+
 def test_content_length_exceeds_limit(downloader):
     response = make_response(
         chunks=[b"%PDF-1.7 test"],
@@ -263,15 +211,9 @@ def test_content_length_exceeds_limit(downloader):
     )
 
     with (
-        patch(
-            f"{MODULE}.validate_public_url"
-        ),
-        patch(
-            f"{MODULE}.validate_public_url"
-        ),
-        patch(
-            f"{MODULE}.requests.Session"
-        ) as mock_session,
+        patch(f"{MODULE}.validate_public_url"),
+        patch(f"{MODULE}.validate_public_url"),
+        patch(f"{MODULE}.requests.Session") as mock_session,
     ):
         configure_session(
             mock_session,
@@ -280,6 +222,7 @@ def test_content_length_exceeds_limit(downloader):
 
         with pytest.raises(DocumentTooLargeError):
             downloader.download(URL)
+
 
 def test_content_length_mismatch(downloader):
     content = b"%PDF-1.7 test"
@@ -293,12 +236,8 @@ def test_content_length_mismatch(downloader):
     )
 
     with (
-        patch(
-            f"{MODULE}.validate_public_url"
-        ),
-        patch(
-            f"{MODULE}.requests.Session"
-        ) as mock_session,
+        patch(f"{MODULE}.validate_public_url"),
+        patch(f"{MODULE}.requests.Session") as mock_session,
     ):
         configure_session(
             mock_session,

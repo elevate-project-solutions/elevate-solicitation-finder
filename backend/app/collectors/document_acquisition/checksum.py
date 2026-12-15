@@ -3,6 +3,7 @@ from pathlib import Path
 
 CHUNK_SIZE = 1024 * 1024
 
+
 def calculate_sha256(path: Path) -> str:
     digest = hashlib.sha256()
 

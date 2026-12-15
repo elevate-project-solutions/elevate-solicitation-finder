@@ -8,6 +8,7 @@ class SaveResult:
     created: int
     updated: int
 
+
 def save_esbd_attachments(
     connection,
     solicitation_id: int,
@@ -39,7 +40,7 @@ def save_esbd_attachments(
                     SET title = %s
                     WHERE id = %s
                     """,
-                    (attachment.title, document_id)
+                    (attachment.title, document_id),
                 )
 
                 cursor.execute(

@@ -14,6 +14,7 @@ from app.collectors.document_acquisition.validation import (
 
 MAX_SIZE = 1024 * 1024
 
+
 def validate(path):
     return validate_document(
         path,
@@ -21,16 +22,14 @@ def validate(path):
         max_size_bytes=MAX_SIZE,
     )
 
+
 def test_pdf(tmp_path):
     path = tmp_path / "document.pdf"
 
-    path.write_bytes(
-        b"%PDF-1.7\nSynthetic test\n%%EOF"
-    )
+    path.write_bytes(b"%PDF-1.7\nSynthetic test\n%%EOF")
 
-    assert validate(path).format == (
-        DocumentFormat.PDF
-    )
+    assert validate(path).format == (DocumentFormat.PDF)
+
 
 def test_docx(tmp_path):
     path = tmp_path / "document.docx"
@@ -46,9 +45,8 @@ def test_docx(tmp_path):
             "<document/>",
         )
 
-    assert validate(path).format == (
-        DocumentFormat.DOCX
-    )
+    assert validate(path).format == (DocumentFormat.DOCX)
+
 
 def test_xlsx(tmp_path):
     path = tmp_path / "pricing.xlsx"
@@ -64,9 +62,8 @@ def test_xlsx(tmp_path):
             "<workbook/>",
         )
 
-    assert validate(path).format == (
-        DocumentFormat.XLSX
-    )
+    assert validate(path).format == (DocumentFormat.XLSX)
+
 
 def test_zip(tmp_path):
     path = tmp_path / "documents.zip"
@@ -77,84 +74,64 @@ def test_zip(tmp_path):
             "Test instructions",
         )
 
-    assert validate(path).format == (
-        DocumentFormat.ZIP
-    )
+    assert validate(path).format == (DocumentFormat.ZIP)
+
 
 def test_csv(tmp_path):
     path = tmp_path / "pricing.csv"
 
-    path.write_text(
-        "Item,Quantity,Price\n"
-        "Concrete,10,100\n"
-        "Steel,20,200\n"
-    )
+    path.write_text("Item,Quantity,Price\nConcrete,10,100\nSteel,20,200\n")
 
-    assert validate(path).format == (
-        DocumentFormat.CSV
-    )
+    assert validate(path).format == (DocumentFormat.CSV)
+
 
 def test_empty_document(tmp_path):
     path = tmp_path / "empty.pdf"
     path.touch()
 
-    with pytest.raises(
-        DocumentValidationError
-    ):
+    with pytest.raises(DocumentValidationError):
         validate(path)
+
 
 def test_html_disguised_as_pdf(tmp_path):
     path = tmp_path / "document.pdf"
 
-    path.write_bytes(
-        b"<html>Login required</html>"
-    )
+    path.write_bytes(b"<html>Login required</html>")
 
-    with pytest.raises(
-        DocumentValidationError
-    ):
+    with pytest.raises(DocumentValidationError):
         validate(path)
+
 
 def test_extension_mismatch(tmp_path):
     path = tmp_path / "document.xlsx"
 
-    path.write_bytes(
-        b"%PDF-1.7\nSynthetic test"
-    )
+    path.write_bytes(b"%PDF-1.7\nSynthetic test")
 
-    with pytest.raises(
-        DocumentValidationError
-    ):
+    with pytest.raises(DocumentValidationError):
         validate(path)
+
 
 def test_unsupported_document(tmp_path):
     path = tmp_path / "document.exe"
 
-    path.write_bytes(
-        b"MZ unsupported executable"
-    )
+    path.write_bytes(b"MZ unsupported executable")
 
-    with pytest.raises(
-        UnsupportedDocumentError
-    ):
+    with pytest.raises(UnsupportedDocumentError):
         validate(path)
+
 
 def test_document_size_limit(tmp_path):
     path = tmp_path / "document.pdf"
 
-    path.write_bytes(
-        b"%PDF-1.7\n"
-        + b"x" * 100
-    )
+    path.write_bytes(b"%PDF-1.7\n" + b"x" * 100)
 
-    with pytest.raises(
-        DocumentTooLargeError
-    ):
+    with pytest.raises(DocumentTooLargeError):
         validate_document(
             path,
             file_name=path.name,
             max_size_bytes=10,
         )
+
 
 def test_macro_enables_office_file(tmp_path):
     path = tmp_path / "document.docx"
@@ -175,10 +152,9 @@ def test_macro_enables_office_file(tmp_path):
             b"synthetic macro",
         )
 
-    with pytest.raises(
-        UnsupportedDocumentError
-    ):
+    with pytest.raises(UnsupportedDocumentError):
         validate(path)
+
 
 def test_zip_is_not_extracted(tmp_path):
     path = tmp_path / "documents.zip"
@@ -189,10 +165,6 @@ def test_zip_is_not_extracted(tmp_path):
             "synthetic traversal test",
         )
 
-    assert validate(path).format == (
-        DocumentFormat.ZIP
-    )
+    assert validate(path).format == (DocumentFormat.ZIP)
 
-    assert not (
-        tmp_path.parent / "outside.txt"
-    ).exists()
+    assert not (tmp_path.parent / "outside.txt").exists()
