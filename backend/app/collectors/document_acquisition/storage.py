@@ -164,7 +164,7 @@ class DocumentFileStorage:
                 ):
                     raise DocumentStorageError(
                         "Invalid existing stored file"
-                    )
+                    ) from None
                 
                 if (
                     calculate_sha256(destination)
@@ -172,7 +172,7 @@ class DocumentFileStorage:
                 ):
                     raise DocumentStorageError(
                         "Stored document checksum mismatch"
-                    )
+                    ) from None
 
             temporary_path.unlink()
 

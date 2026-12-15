@@ -283,7 +283,7 @@ class DocumentDownloader:
 
                         if content_length:
                             try:
-                                expected_sixe = int(
+                                expected_size = int(
                                     content_length
                                 )
                             except ValueError:
@@ -343,7 +343,7 @@ class DocumentDownloader:
 
                         if (
                             content_length
-                            and not respone_headers.get(
+                            and not response.headers.get(
                                 "Content-Encoding"
                             )
                             and total != expected_size

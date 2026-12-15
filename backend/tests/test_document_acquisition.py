@@ -15,7 +15,6 @@ from app.collectors.document_acquisition.storage import (
     DocumentFileStorage,
 )
 
-
 MODULE = (
     "app.collectors.document_acquisition.service"
 )

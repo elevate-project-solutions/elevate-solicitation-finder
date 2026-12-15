@@ -13,6 +13,7 @@ from app.collectors.document_acquisition.validation import (
     build_validation_result,
 )
 
+
 def store_pdf(storage, content):
     path = storage.create_temporary_path()
 

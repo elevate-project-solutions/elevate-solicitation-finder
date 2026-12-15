@@ -4,6 +4,7 @@ from app.collectors.document_acquisition.checksum import (
     calculate_sha256,
 )
 
+
 def test_calculate_sha256(tmp_path):
     path = tmp_path / "document.pdf"
 

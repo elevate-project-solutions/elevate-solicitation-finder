@@ -117,7 +117,7 @@ class InterventionStorage:
                         AND status IN (
                             'pending',
                             'in_progress',
-                            'dismissed
+                            'dismissed'
                         )
                     """
                 ),

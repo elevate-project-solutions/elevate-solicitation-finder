@@ -27,6 +27,7 @@ from app.collectors.portal_sessions.intervention_storage import (
 from app.config import get_settings
 from app.db.session import engine
 
+
 def run_collection(
     *,
     limit: int,

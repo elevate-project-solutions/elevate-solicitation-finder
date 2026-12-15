@@ -17,6 +17,7 @@ from app.collectors.document_acquisition.validation import (
     validate_document,
 )
 
+
 class DocumentAcquisitionService:
     def __init__(
         self,
