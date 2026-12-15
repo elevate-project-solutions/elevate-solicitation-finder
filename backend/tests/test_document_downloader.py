@@ -252,3 +252,31 @@ def test_valid_content_length(downloader):
 
         assert result.file_size_bytes == len(content)
         assert result.temporary_path.read_bytes() == content
+
+def test_content_length_exceeds_limit(downloader):
+    response = make_response(
+        chunks=[b"%PDF-1.7 test"],
+        headers={
+            "Content-Type": "application/pdf",
+            "Content-Length": "2048",
+        },
+    )
+
+    with (
+        patch(
+            f"{MODULE}.validate_public_url"
+        ),
+        patch(
+            f"{MODULE}.validate_public_url"
+        ),
+        patch(
+            f"{MODULE}.requests.Session"
+        ) as mock_session,
+    ):
+        configure_session(
+            mock_session,
+            response,
+        )
+
+        with pytest.raises(DocumentTooLargeError):
+            downloader.download(URL)
