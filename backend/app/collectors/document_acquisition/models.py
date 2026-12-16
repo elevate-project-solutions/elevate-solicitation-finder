@@ -73,7 +73,7 @@ class DownloadedDocument:
 class StoredDocument:
     storage_key: str
     sha256_hash: str
-    file_size_bytes: str
+    file_size_bytes: int
     mime_type: str
 
 
