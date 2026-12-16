@@ -94,7 +94,7 @@ def detect_zip_format(
                     return DocumentFormat.DOCX
 
                 if "xl/workbook.xml" in names:
-                    if any(name.lower().endswith("vbsproject.bin") for name in names):
+                    if any(name.lower().endswith("vbaproject.bin") for name in names):
                         raise UnsupportedDocumentError("Macro-enabled spreadsheet")
 
                     return DocumentFormat.XLSX
