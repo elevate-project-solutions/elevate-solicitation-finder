@@ -47,7 +47,7 @@ def get_pending_archives(
                 AND dv.sha256_hash IS NOT NULL
                 
                 AND dv.id = COALESCE(
-                    CAST(:veresion_id AS BIGINT),
+                    CAST(:version_id AS BIGINT),
                     dv.id
                 )
                 
