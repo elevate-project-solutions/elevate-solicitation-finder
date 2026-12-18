@@ -168,3 +168,4 @@ def test_zip_is_not_extracted(tmp_path):
     assert validate(path).format == (DocumentFormat.ZIP)
 
     assert not (tmp_path.parent / "outside.txt").exists()
+
