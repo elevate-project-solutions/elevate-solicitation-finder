@@ -183,13 +183,18 @@ def inspect_members(
                 "Archive member exceeds size limit"
             )
 
+        if entry.is_dir() and entry.file_size != 0:
+            raise ArchiveRejectedError(
+                "Directory contains unexpected data"
+            )
+        
         if (
             entry.file_size
             > entry.compress_size
             * limits.max_compression_ratio
         ):
             raise ArchiveRejectedError(
-                "Archive compresion ratio exceeded"
+                "Archive compression ratio exceeded"
             )
 
         total_bytes += entry.file_size
@@ -322,10 +327,19 @@ def prepare_member(
         return PreparedMember(
             member_path=member_path,
             file_size_bytes=size,
-            status=ArchiveMemberStatus.STORED,
-            temporary_path=temporary_path,
-            validation=validation,
+            status=ArchiveMemberStatus.INVALID,
+            error_message="Document validation failed"
         )
+
+    check_deadline(deadline)
+
+    return PreparedMember(
+        member_path=member_path,
+        file_size_bytes=size,
+        status=ArchiveMemberStatus.STORED,
+        temporary_path=temporary_path,
+        validation=validation,
+    )
 
 @contextmanager
 def prepare_archive(

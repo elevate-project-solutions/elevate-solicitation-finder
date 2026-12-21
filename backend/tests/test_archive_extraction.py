@@ -35,6 +35,7 @@ def storage(tmp_path):
 
     return result
 
+@pytest.fixture
 def limits():
     return ArchiveLimits()
 
@@ -298,7 +299,7 @@ def test_rejects_excessive_compression(
 
     modified_limits = replace(
         limits,
-        max_compression_ratio=2,,
+        max_compression_ratio=2,
     )
 
     with pytest.raises(
@@ -519,7 +520,7 @@ def test_invalid_document_is_skipped(
         ],
     )
 
-    with prepared_archive(
+    with prepare_archive(
         path,
         storage,
         limits,
