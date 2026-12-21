@@ -186,7 +186,7 @@ def save_child_document(
             INSERT INTO solicitation_documents (
                 solicitation_id,
                 title,
-                document_types,
+                document_type,
                 source_file_id
             )
             VALUES (
