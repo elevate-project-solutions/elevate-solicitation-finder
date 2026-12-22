@@ -13,6 +13,7 @@ from app.collectors.document_acquisition.models import (
     StoredDocument,
 )
 
+
 def get_pending_archives(
     connection,
     *,

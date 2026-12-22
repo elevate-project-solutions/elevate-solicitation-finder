@@ -26,6 +26,7 @@ from app.collectors.document_acquisition.validation import (
     build_validation_result,
 )
 
+
 @pytest.mark.integration
 @pytest.mark.skipif(
     os.getenv("ELEVATE_TEST_ARCHIVES") != "1",

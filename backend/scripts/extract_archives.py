@@ -17,6 +17,7 @@ from app.collectors.document_acquisition.storage import (
 from app.config import get_settings
 from app.db.session import engine
 
+
 def run_collection(
     *,
     limit: int,

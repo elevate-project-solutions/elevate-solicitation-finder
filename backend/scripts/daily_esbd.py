@@ -11,8 +11,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from app.collectors.esbd import ESBDCollector
-from app.services.esbd_import import import_esbd_csv
 from app.config import get_settings
+from app.services.esbd_import import import_esbd_csv
 from scripts.collect_esbd_attachment_links import (
     main as collect_attachment_links,
 )

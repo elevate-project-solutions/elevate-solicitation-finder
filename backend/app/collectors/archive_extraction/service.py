@@ -25,6 +25,7 @@ from app.collectors.document_acquisition.models import (
     DocumentStorageError,
 )
 
+
 class ArchiveExtractionService:
     def __init__(
         self,
