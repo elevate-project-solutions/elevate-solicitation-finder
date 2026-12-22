@@ -74,6 +74,19 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    # Object storage configuration
+    object_storage_enabled: bool = False
+    object_storage_bucket: str = ""
+    object_storage_region: str="us-east-2"
+    object_storage_expected_owner: str = ""
+    object_storage_aws_profile: str = ""
+
+    object_storage_max_attempts: int = Field(
+        default=3,
+        ge=1,
+        le=10,
+    )
+
 
 # Prevents program from repeatedly loading configuration every time
 @lru_cache
