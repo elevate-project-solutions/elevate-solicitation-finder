@@ -33,6 +33,7 @@ def run_collection(
     limit: int,
     intervention_manager,
     dry_run: bool = False,
+    archives_only: bool = False,
 ) -> None:
     settings = get_settings()
 
@@ -103,6 +104,8 @@ def run_collection(
     for status, count in sorted(counts.items()):
         print(f"{status}: {count}")
 
+    archives_only=archives_only
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=("Collect solicitation documents"))
@@ -116,6 +119,12 @@ def main() -> None:
     parser.add_argument(
         "--dry-run",
         action="store_true",
+    )
+
+    parser.add_argument(
+        "--archives-only",
+        action="store_true",
+        help="Select only ZIP attachments"
     )
 
     args = parser.parse_args()
@@ -134,6 +143,7 @@ def main() -> None:
         limit=args.limit,
         intervention_manager=intervention_manager,
         dry_run=args.dry_run,
+        archives_only=args.archives_only,
     )
 
 
