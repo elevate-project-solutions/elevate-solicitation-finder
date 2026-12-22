@@ -19,7 +19,9 @@ from scripts.collect_esbd_attachment_links import (
 from scripts.collect_esbd_external_links import (
     run_collection as collect_external_links,
 )
-
+from scripts.extract_archives import (
+    run_collection as run_archive_extraction,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -267,6 +269,19 @@ def main() -> None:
             external_result.links_saved,
             external_result.failures,
         )
+
+        if get_settings().archive_extraction_enabled:
+            logger.info(
+                "Starting ZIP archive extraction"
+            )
+
+            run_archive_extraction(
+                limit=5,
+            )
+
+            logger.info(
+                "ZIP archive extraction complete"
+            )
 
 if __name__ == "__main__":
     main()
