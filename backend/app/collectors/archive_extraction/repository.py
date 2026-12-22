@@ -18,6 +18,7 @@ def get_pending_archives(
     *,
     limit: int,
     max_attempts: int,
+    min_days_until_deadline: int,
     version_id: int | None = None,
 ) -> list[ArchiveCandidate]:
     rows = connection.execute(
@@ -60,6 +61,10 @@ def get_pending_archives(
                         AND a.next_retry_at <= NOW()
                     )
                 )
+            AND (
+                NTO :archives_only
+                OR LOWER(dv.file_name) LIKE '%.zip'
+            )
                 
             ORDER BY dv.id
             LIMIT :limit
@@ -68,6 +73,7 @@ def get_pending_archives(
             "version_id": version_id,
             "limit": limit,
             "max_attempts": max_attempts,
+            "archives_only": archives_only,
         },
     ).mappings().all()
 
