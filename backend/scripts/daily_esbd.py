@@ -12,12 +12,14 @@ from zoneinfo import ZoneInfo
 
 from app.collectors.esbd import ESBDCollector
 from app.services.esbd_import import import_esbd_csv
+from app.config import get_settings
 from scripts.collect_esbd_attachment_links import (
     main as collect_attachment_links,
 )
 from scripts.collect_esbd_external_links import (
     run_collection as collect_external_links,
 )
+
 
 logger = logging.getLogger(__name__)
 

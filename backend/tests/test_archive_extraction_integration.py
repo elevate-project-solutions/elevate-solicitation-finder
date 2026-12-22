@@ -227,7 +227,7 @@ def test_archive_extraction_lifecycle(tmp_path):
         ) == original.sha256_hash
 
     finally:
-        if solicitation_id is None:
+        if solicitation_id is not None:
             with engine.begin() as connection:
                 connection.execute(
                     text("""

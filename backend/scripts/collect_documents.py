@@ -46,6 +46,7 @@ def run_collection(
             limit=limit,
             max_attempts=(settings.document_download_max_attempts),
             min_days_until_deadline=(settings.min_days_until_deadline),
+            archives_only=archives_only,
         )
 
     print(f"Eligible documents selected: {len(candidates)}")

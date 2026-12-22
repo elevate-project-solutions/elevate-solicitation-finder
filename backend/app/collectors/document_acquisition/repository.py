@@ -15,11 +15,10 @@ def get_pending_documents(
     limit: int,
     max_attempts: int,
     min_days_until_deadline: int,
+    archives_only: bool = False,
 ) -> list[DocumentCandidate]:
-    rows = (
-        connection.execute(
-            text(
-                """
+    rows = connection.execute(
+        text("""
             SELECT
                 dv.id AS version_id,
                 dv.document_id,
@@ -57,21 +56,27 @@ def get_pending_documents(
                     OR dv.source_url LIKE
                         'https://www.txsmartbuy.gov/%'
                 )
+
+                AND (
+                    NOT :archives_only
+                    OR LOWER(dv.file_name) LIKE '%.zip'
+                )
+
             ORDER BY s.due_at, dv.id
             LIMIT :limit
-            """
-            ),
-            {
-                "limit": limit,
-                "max_attempts": max_attempts,
-                "min_days": min_days_until_deadline,
-            },
-        )
-        .mappings()
-        .all()
-    )
+        """),
+        {
+            "limit": limit,
+            "max_attempts": max_attempts,
+            "min_days": min_days_until_deadline,
+            "archives_only": archives_only,
+        },
+    ).mappings().all()
 
-    return [DocumentCandidate(**dict(row)) for row in rows]
+    return [
+        DocumentCandidate(**dict(row)) 
+        for row in rows
+    ]
 
 
 def lock_candidate(
