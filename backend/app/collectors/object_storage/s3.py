@@ -183,3 +183,77 @@ class S3ObjectStorage:
             )
 
         return version_id
+
+    @contextmanager
+    def materialize(
+        self,
+        candidate: ObjectCandidate,
+        version_id: str,
+    ):
+        """Retrieve an original object into a temporary file"""
+
+        self.local_storage.initialize()
+
+        temporary_path = Path(
+            self.local_storage.create_temporary_path()
+        )
+
+        body = None
+
+        try:
+            response = self.client.get_object(
+                Bucket=self.bucket,
+                Key=candidate.storage_key,
+                VersionId=version_id,
+                ExpectedBucketOwner=self.expected_owner,
+            )
+
+            body = response["Body"]
+
+            if (
+                response.get("ContentLength")
+                != candidate.file_size_bytes
+            ): 
+                raise ObjectIntegrityError(
+                    "Retrieved object size mismatch"
+                )
+
+            digest = hashlib.sha256()
+            total_bytes = 0
+
+            with temporary_path.open("wb") as file:
+                while chunk := body.read(CHUNK_SIZE):
+                    total_bytes += len(chunk)
+
+                    if (
+                        total_bytes
+                        > candidate.file_size_bytes
+                    ):
+                        raise ObjectIntegrityError(
+                            "Object exceeds expected size"
+                        )
+
+                    file.write(chunk)
+                    digest.update(chunk)
+
+            if total_bytes != candidate.file_size_bytes:
+                raise ObjectIntegrityError(
+                    "Incomplete object retrieval"
+                )
+
+            if (
+                digest.hexdigest()
+                != candidate.sha256_hash
+            ):
+                raise ObjectIntegrityError(
+                    "Retrieved object checksum mismatch"
+                )
+
+            yield temporary_path
+
+        finally:
+            try:
+                if body is not None:
+                    body.close()
+            finally:
+                temporary_path.unlink(missing_ok=True)
