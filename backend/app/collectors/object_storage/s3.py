@@ -26,3 +26,9 @@ class S3ObjectStorage:
         self.bucket = bucket
         self.expected_owner = expected_owner
         self.local_storage = local_storage
+
+    @staticmethod
+    def encode_checksum(sha256_hash: str) -> str:
+        return base64.b64encode(
+            bytes.fromhex(sha256_hash)
+        ).decode("ascii")
