@@ -109,3 +109,26 @@ def test_existing_object_verified(
 
     assert result == "test-version"
     client.head_object.assert_called_once()
+
+def test_local_checksum_mismatch(
+    object_environment,
+):
+    storage, candidate, client, _ = (
+        object_environment
+    )
+
+    path = storage.local_storage.get_path(
+        candidate.storage_key
+    )
+
+    path.write_bytes(
+        b"x" * candidate.file_size_bytes
+    )
+
+    with pytest.raises(
+        ObjectIntegrityError,
+        match="Local file checksum mismatch",
+    ):
+        storage.upload_verified(candidate)
+
+    client.put_object.assert_not_called()
