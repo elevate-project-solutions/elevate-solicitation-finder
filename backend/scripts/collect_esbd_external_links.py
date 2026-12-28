@@ -1,5 +1,6 @@
 """Discovers and checks external procurement links from ESBD"""
 
+import argparse
 import json
 import logging
 import subprocess
@@ -150,7 +151,11 @@ def check_solicitation_links(
 
     return checked_links
 
-def run_collection():
+def run_collection(
+    *,
+    limit: int | None = None,
+    dry_run: bool = False,
+):
     with engine.connect() as connection:
         rows = connection.execute(
             text(
@@ -158,34 +163,68 @@ def run_collection():
                 SELECT
                     s.id,
                     s.solicitation_number
+
                 FROM solicitations s
+
                 LEFT JOIN solicitation_external_link_checks c
                     ON c.solicitation_id = s.id
+
                 WHERE s.source = 'texas_esbd'
-                    AND s.status = 'open'
+
+                    AND LOWER(TRIM(s.status))
+                        IN('open', 'unknown')
+
+                    AND s.due_at >
+                        NOW() + INTERVAL '30 days'
+
                     AND s.solicitation_number IS NOT NULL
+
                     AND (
                         c.solicitation_id IS NULL
                         
-                        OR (
-                            c.last_status = 'success'
-                            AND c.last_success_at < NOW() - INTERVAL '7 days'
-                        )
+                        OR c.last_status = 'pending'
                         
+                        OR (
+                            c.last_status IS NULL
+                            OR c.last_success_at <
+                                NOW() - INTERVAL '7 days'
+                            )
+                        )
+
                         OR (
                             c.last_status = 'failed'
                             AND c.next_retry_at <= NOW()
                         )
                     )
+
                 ORDER BY
-                    c.last_checked_at ASC NULLS FIRST
-            """)
+                    c.last_checked_at ASC NULLS FIRST,
+                    s.id
+            """),
+            {
+                "limit": limit,
+            },
         ).fetchall()
 
     logger.info(
         "Checking %s ESBD solicitations for external links",
         len(rows),
     )
+
+    if dry_run:
+        for solicitation_id, solicitation_number in rows:
+            print(
+                f"ID {solicitation_id}: "
+                f"{solicitation_number}"
+            )
+
+        print("Dry run complete. No links checked.")
+
+        return CollectionResult(
+            solicitations=len(rows),
+            links_saved=0,
+            failures=0,
+        )
 
     total_links = 0
     failures = 0
