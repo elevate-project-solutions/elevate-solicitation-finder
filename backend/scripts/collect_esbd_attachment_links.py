@@ -51,22 +51,22 @@ def run_collection(
             },
         )
 
-        soliciations = result.fetchall()
+        solicitations = result.fetchall()
 
     print(
-        f"Solicitations to check: {len(soliciations)}"
+        f"Solicitations to check: {len(solicitations)}"
     )
 
     if dry_run:
-        for soliciation_id, solicitation_number in soliciations:
+        for solicitation_id, solicitation_number in solicitations:
             print(
-                f"ID {soliciation_id}: "
+                f"ID {solicitation_id}: "
                 f"{solicitation_number}"
             )
 
-        if soliciations:
+        if solicitations:
             print(
-                f"Last selected ID: {soliciations[-1][0]}"
+                f"Last selected ID: {solicitations[-1][0]}"
             )
 
         return
@@ -75,7 +75,7 @@ def run_collection(
     total_updated = 0
     total_failed = 0
 
-    for soliciation_id, solicitation_number in soliciations:
+    for soliciation_id, solicitation_number in solicitations:
         try:
             attachments = collect_esbd_attachments(
                 solicitation_number
@@ -115,7 +115,7 @@ def run_collection(
 
     if solicitations:
         print(
-            f"Last selected ID: {soliciations[-1][0]}"
+            f"Last selected ID: {solicitations[-1][0]}"
         )
 
 def main():
