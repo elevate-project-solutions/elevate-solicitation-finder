@@ -11,7 +11,7 @@ def get_pending_objects(
     limit: int,
     max_attempts: int,
 ) -> list[ObjectCandidate]:
-    row = connection.execute(
+    rows = connection.execute(
         text("""
             WITH candidates AS (
                 SELECT DISTINCT ON (dv.storage_key)
@@ -31,10 +31,10 @@ def get_pending_objects(
                         dv.source_url LIKE
                             'https://txsmartbuy.gov/%'
                         OR dv.source_url LIKE
-                            'https://www.txsmartbuy.gov/%
+                            'https://www.txsmartbuy.gov/%'
                     )
                     
-                ORDER BY dv.storage_key. dv.id
+                ORDER BY dv.storage_key, dv.id
             )
             
             SELECT

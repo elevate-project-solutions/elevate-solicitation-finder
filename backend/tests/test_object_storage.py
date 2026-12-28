@@ -1,0 +1,87 @@
+import base64
+import hashlib
+import io
+from dataclasses import replace
+from unittest.mock import Mock
+
+import pytest
+from botocore.exceptions import ClientError
+
+from app.collectors.object_storage.models import (
+    ObjectCandidate,
+    ObjectIntegrityError,
+)
+from app.collectors.object_storage.s3 import (
+    S3ObjectStorage,
+)
+
+@pytest.fixture
+def object_environment(tmp_path):
+    content = b"%PDF-1.7\nSynthetic test\n%%EOF"
+
+    digest = hashlib.sha256(
+        content
+    ).hexdigest()
+
+    candidate = ObjectCandidate(
+        storage_key=(
+            f"objects/{digest[:2]}/{digest}.pdf"
+        ),
+        sha256_hash=digest,
+        file_size_bytes=len(content),
+        mime_type="application/pdf",
+    )
+
+    path = tmp_path / f"{digest}.pdf"
+    path.write_bytes(content)
+    path.chmod(0o600)
+
+    local_storage = Mock()
+    local_storage.get_path.return_value = path
+
+    local_storage.create_temporary_path.return_value = (
+        tmp_path / "temporary.part"
+    )
+
+    client = Mock()
+
+    client.put_object.return_value = {
+        "VersionId": "test-version",
+    }
+
+    client.head_object.return_value = {
+        "ContentLength": len(content),
+        "ContentType": "application/pdf",
+        "ChecksumSHA256": base64.encode(
+            bytes.fromhex(digest)
+        ).decode("ascii"),
+        "ServerSideEncryption": "AES256",
+        "VersionId": "test_version",
+    }
+
+    storage = S3ObjectStorage(
+        client=client,
+        bucket="test-bucket",
+        expected_owner="123456789012",
+        local_storage=local_storage,
+    )
+
+    return storage, candidate, client, content
+
+def test_verified_upload(object_environment):
+    storage, candidate, client, _ = (
+        object_environment
+    )
+
+    result = storage.upload_verified(candidate)
+
+    assert result == "test-version"
+
+    client.put_object.assert_called_once()
+    client.head_object.assert_called_once()
+
+    kwargs = client.put_object.call_args.kwargs
+
+    assert kwargs["IfNoneMatch"] == "*"
+    assert kwargs["ServerSideEncryption"] == "AES256"
+    assert kwargs["Key"] == candidate.storage_key
