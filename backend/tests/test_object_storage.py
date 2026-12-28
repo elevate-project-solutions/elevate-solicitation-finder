@@ -85,3 +85,27 @@ def test_verified_upload(object_environment):
     assert kwargs["IfNoneMatch"] == "*"
     assert kwargs["ServerSideEncryption"] == "AES256"
     assert kwargs["Key"] == candidate.storage_key
+
+def test_existing_object_verified(
+    object_environment,
+):
+    storage, candidate, client, _ = (
+        object_environment
+    )
+
+    client.put_object.side_effect = ClientError(
+        {
+            "Error": {
+                "Code": "PreconditionFailed",
+            },
+            "ResponseMetadata" : {
+                "HTTPStatusCode": 412,
+            },
+        },
+        "PutObject",
+    )
+
+    result = storage.upload_verified(candidate)
+
+    assert result == "test-version"
+    client.head_object.assert_called_once()
