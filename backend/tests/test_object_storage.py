@@ -52,11 +52,11 @@ def object_environment(tmp_path):
     client.head_object.return_value = {
         "ContentLength": len(content),
         "ContentType": "application/pdf",
-        "ChecksumSHA256": base64.encode(
+        "ChecksumSHA256": base64.b64encode(
             bytes.fromhex(digest)
         ).decode("ascii"),
         "ServerSideEncryption": "AES256",
-        "VersionId": "test_version",
+        "VersionId": "test-version",
     }
 
     storage = S3ObjectStorage(

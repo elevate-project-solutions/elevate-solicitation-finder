@@ -1,3 +1,6 @@
+import base64
+import hashlib
+import os
 import stat
 from contextlib import contextmanager
 from pathlib import Path
@@ -111,7 +114,7 @@ class S3ObjectStorage:
                     ContentLength=candidate.file_size_bytes,
                     ContentType=candidate.mime_type,
                     ChecksumAlgorithm="SHA256",
-                    ChecksumSHA256=self.expected_checksum,
+                    ChecksumSHA256=expected_checksum,
                     IfNoneMatch="*",
                     ServerSideEncryption="AES256",
                     ExpectedBucketOwner=self.expected_owner,
