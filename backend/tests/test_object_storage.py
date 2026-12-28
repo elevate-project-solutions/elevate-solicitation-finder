@@ -231,3 +231,36 @@ def test_materialize(
         assert path.read_bytes() == content
 
     assert not path.exists()
+
+def test_materialize_corrupted(
+    object_environment,
+):
+    storage, candidate, client, content = (
+        object_environment
+    )
+
+    client.get_object.return_value = {
+        "ContentLength": len(content),
+        "Body": io.BytesIO(
+            b"x" * len(content)
+        ),
+    }
+
+    with pytest.raises(
+        ObjectIntegrityError,
+        match="Retrieved object checksum mismatch",
+    ):
+        with storage.materialize(
+            candidate,
+            "test-version",
+        ):
+            pytest.fail(
+                "Corrupted object was accepted"
+            )
+
+    temporary_path = (
+        storage.local_storage
+        .create_temporary_path.return_value
+    )
+
+    assert not temporary_path.exists()
