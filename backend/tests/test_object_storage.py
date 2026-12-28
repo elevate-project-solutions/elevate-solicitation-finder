@@ -152,3 +152,20 @@ def test_local_size_mismatch(
         storage.upload_verified(modified)
 
     client.put_object.assert_not_called()
+
+def test_remote_checksum_mismatch(
+    object_environment,
+):
+    storage, candidate, client, _ = (
+        object_environment
+    )
+
+    client.head_object.return_value[
+        "ChecksumSHA256"
+    ] = "incorrect-checksum"
+
+    with pytest.raises(
+        ObjectIntegrityError,
+        match="Remote file checksum mismatch",
+    ):
+        storage.upload_verified(candidate)
