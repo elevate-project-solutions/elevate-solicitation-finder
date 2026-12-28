@@ -169,3 +169,27 @@ def test_remote_checksum_mismatch(
         match="Remote file checksum mismatch",
     ):
         storage.upload_verified(candidate)
+
+def test_access_denied(
+    object_environment,
+):
+    storage, candidate, client, _ = (
+        object_environment
+    )
+
+    client.put_object.side_effect = ClientError(
+        {
+            "Error": {
+                "Code": "AccessDenied",
+            },
+            "ResponseMetadata": {
+                "HTTPStatusCode": 403,
+            },
+        },
+        "PutObject",
+    )
+
+    with pytest.raises(ClientError):
+        storage.upload_verified(candidate)
+
+    client.head_object.assert_not_called()
