@@ -132,3 +132,23 @@ def test_local_checksum_mismatch(
         storage.upload_verified(candidate)
 
     client.put_object.assert_not_called()
+
+def test_local_size_mismatch(
+    object_environment,
+):
+    storage, candidate, client, _ = (
+        object_environment
+    )
+
+    modified = replace(
+        candidate,
+        file_size_bytes=999,
+    )
+
+    with pytest.raises(
+        ObjectIntegrityError,
+        match="Local file size mismatch",
+    ):
+        storage.upload_verified(modified)
+
+    client.put_object.assert_not_called()
