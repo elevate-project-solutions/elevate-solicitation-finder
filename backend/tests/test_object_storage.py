@@ -193,3 +193,20 @@ def test_access_denied(
         storage.upload_verified(candidate)
 
     client.head_object.assert_not_called()
+
+def test_versioning_required(
+    object_environment,
+):
+    storage, candidate, client, _ = (
+        object_environment
+    )
+
+    client.head_object.return_value.pop(
+        "VersionId"
+    )
+
+    with pytest.raises(
+        ObjectIntegrityError,
+        match="Object versioning is required",
+    ):
+        storage.upload_verified(candidate)
