@@ -368,8 +368,39 @@ def run_collection(
     return result
 
 def main():
+    parser = argparse.ArgumentParser(
+        description=(
+            "Discover external procurement links from ESBD"
+        )
+    )
+
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=10,
+    )
+
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+    )
+
+    args = parser.parse_args()
+
+    if not 1 <= args.limit <= 20:
+        parser.error(
+            "Limit must be between 1 and 20"
+        )
+
     logging.basicConfig(level=logging.INFO)
-    result = run_collection()
+
+    result = run_collection(
+        limit=args.limit,
+        dry_run=args.dry_run,
+    )
+
+    if args.dry_run:
+        return
 
     print("External link collection complete")
     print(f"Solicitations: {result.solicitations}")
