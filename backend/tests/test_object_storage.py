@@ -210,3 +210,24 @@ def test_versioning_required(
         match="Object versioning is required",
     ):
         storage.upload_verified(candidate)
+
+def test_materialize(
+    object_environment,
+):
+    storage, candidate, client, content = (
+        object_environment
+    )
+
+    client.get_object.return_value = {
+        "ContentLength": len(content),
+        "Body": io.BytesIO(content),
+    }
+
+    with storage.materialize(
+        candidate,
+        "test-version",
+    ) as path:
+        assert path.exists()
+        assert path.read_bytes() == content
+
+    assert not path.exists()
