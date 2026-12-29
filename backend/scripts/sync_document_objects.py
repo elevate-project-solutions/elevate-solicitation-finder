@@ -3,7 +3,7 @@ from collections import Counter
 
 import boto3
 from botocore.config import Config
-from botocore.exceptions import BotoCoreError, ClientError
+from botocore.exceptions import BotoCoreError, ClientError, ParamValidationError
 
 from app.collectors.document_acquisition.storage import (
     DocumentFileStorage,
@@ -122,7 +122,11 @@ def run_collection(
             ClientError,
             BotoCoreError,
         ) as exc:
-            if isinstance(exc, ObjectIntegrityError):
+            if isinstance(exc, ParamValidationError):
+                error = "ParamValidationError"
+                print(f"AWS paramete validation details: {exc}")
+
+            elif isinstance(exc, ObjectIntegrityError):
                 error = str(exc)
 
             elif isinstance(exc, ClientError):

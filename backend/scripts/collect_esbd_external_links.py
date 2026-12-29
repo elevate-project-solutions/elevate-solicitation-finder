@@ -186,8 +186,10 @@ def run_collection(
                         
                         OR (
                             c.last_status IS NULL
-                            OR c.last_success_at <
-                                NOW() - INTERVAL '7 days'
+                            AND (
+                                c.last_success_at IS NULL
+                                OR c.last_success_at <
+                                    NOW() - INTERVAL '7 days'
                             )
                         )
 
@@ -200,6 +202,8 @@ def run_collection(
                 ORDER BY
                     c.last_checked_at ASC NULLS FIRST,
                     s.id
+
+                LIMIT :limit
             """),
             {
                 "limit": limit,
