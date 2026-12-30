@@ -1,8 +1,7 @@
+import hashlib
 import stat
 
 import pytest
-
-import hashlib
 
 from app.collectors.document_acquisition.models import (
     DocumentFormat,

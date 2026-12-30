@@ -22,6 +22,7 @@ from app.collectors.esbd_attachment_storage import (
     save_esbd_attachments,
 )
 
+
 @pytest.mark.integration
 @pytest.mark.skipif(
     os.getenv("ELEVATE_TEST_PROVENANCE") != "1",
