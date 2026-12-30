@@ -2,6 +2,8 @@ import stat
 
 import pytest
 
+import hashlib
+
 from app.collectors.document_acquisition.models import (
     DocumentFormat,
     DocumentStorageError,
@@ -40,6 +42,9 @@ def test_store_document(tmp_path):
     assert path.read_bytes() == content
     assert result.file_size_bytes == len(content)
     assert len(result.sha256_hash) == 64
+    assert result.sha256_hash == (
+        hashlib.sha256(content).hexdigest()
+    )
 
 
 def test_duplicate_documents(tmp_path):
@@ -92,3 +97,24 @@ def test_insecure_storage_directory(tmp_path):
 
     with pytest.raises(DocumentStorageError):
         storage.initialize()
+
+def test_changed_content_produces_new_hash(tmp_path):
+    storage = DocumentFileStorage(
+        tmp_path/ "documents"
+    )
+
+    first = store_pdf(
+        storage,
+        b"%PDF-1.7 Original specifications",
+    )
+
+    second = store_pdf(
+        storage,
+        b"%PDF-1.7 Revised specifications",
+    )
+
+    assert first.sha256_hash != second.sha256_hash
+    assert first.storage_key != second.storage_key
+
+    assert storage.get_path(first.storage_key).exists()
+    assert storage.get_path(second.storage_key).exists()
