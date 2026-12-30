@@ -167,7 +167,7 @@ def save_downloaded_document(
                 sha256_hash = :sha256_hash,
                 mime_type = :mime_type,
                 file_size_bytes = :file_size,
-                retrieved_at = NOW(),
+                retrieved_at = clock_timestamp(),
                 download_status = 'downloaded',
                 download_error = NULL,
                 download_retryable = FALSE,
