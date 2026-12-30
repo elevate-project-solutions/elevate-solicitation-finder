@@ -158,7 +158,7 @@ def save_downloaded_document(
     version_id: int,
     document: StoredDocument,
 ) -> None:
-    connection.execute(
+    result = connection.execute(
         text(
             """
             UPDATE document_versions
@@ -173,6 +173,9 @@ def save_downloaded_document(
                 download_retryable = FALSE,
                 next_download_attempt_at = NULL
             WHERE id = :version_id
+                AND download_status <> 'downloaded'
+                AND storage_key IS NULL
+                AND sha256_hash IS NULL
             """
         ),
         {
@@ -183,6 +186,11 @@ def save_downloaded_document(
             "file_size": document.file_size_bytes,
         },
     )
+
+    if result.rowcount != 1:
+        raise.RuntimeError(
+            "Document version is missing or already stored"
+        )
 
 
 def save_download_failure(
