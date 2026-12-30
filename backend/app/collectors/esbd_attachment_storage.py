@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from app.collectors.addenda.repository import register_addendum
 from app.collectors.esbd_attachments import ESBDAttachment
 
 
@@ -7,6 +8,9 @@ from app.collectors.esbd_attachments import ESBDAttachment
 class SaveResult:
     created: int
     updated: int
+    addenda_created: int = 0
+    addendum_documents_linked: int = 0
+    addendum_conflicts: int = 0
 
 
 def save_esbd_attachments(
@@ -16,6 +20,22 @@ def save_esbd_attachments(
 ) -> SaveResult:
     created = 0
     updated = 0
+    addenda_created = 0
+    addendum_documents_linked = 0
+    addendum_conflicts = 0
+
+    def associate(cursor, document_id, attachment):
+        nonlocal addenda_created, addendum_documents_linked, addendum_conflicts
+        association = register_addendum(
+            cursor,
+            solicitation_id=solicitation_id,
+            document_id=document_id,
+            title=attachment.title,
+            filename=attachment.filename,
+        )
+        addenda_created += int(association.created)
+        addendum_documents_linked += int(association.linked)
+        addendum_conflicts += int(association.conflict)
 
     with connection.cursor() as cursor:
         cursor.execute(
@@ -47,6 +67,7 @@ def save_esbd_attachments(
 
             if existing:
                 document_id = existing[0]
+                associate(cursor, document_id, attachment)
 
                 cursor.execute(
                     """
@@ -139,6 +160,7 @@ def save_esbd_attachments(
 
                 document_id = cursor.fetchone()[0]
                 created += 1
+                associate(cursor, document_id, attachment)
 
             cursor.execute(
                 """
@@ -161,4 +183,7 @@ def save_esbd_attachments(
     return SaveResult(
         created=created,
         updated=updated,
+        addenda_created=addenda_created,
+        addendum_documents_linked=addendum_documents_linked,
+        addendum_conflicts=addendum_conflicts,
     )
