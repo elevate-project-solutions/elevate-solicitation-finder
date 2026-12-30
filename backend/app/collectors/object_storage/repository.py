@@ -4,6 +4,7 @@ from app.collectors.object_storage.models import (
     ObjectCandidate,
 )
 
+
 def get_pending_objects(
     connection,
     *,

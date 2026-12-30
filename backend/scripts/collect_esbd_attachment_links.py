@@ -9,6 +9,7 @@ from app.collectors.esbd_attachment_storage import (
 from app.collectors.esbd_attachments import collect_esbd_attachments
 from app.db.session import engine
 
+
 def run_collection(
     *,
     limit: int,

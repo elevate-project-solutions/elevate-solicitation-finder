@@ -15,6 +15,7 @@ from app.collectors.object_storage.s3 import (
     S3ObjectStorage,
 )
 
+
 @pytest.fixture
 def object_environment(tmp_path):
     content = b"%PDF-1.7\nSynthetic test\n%%EOF"

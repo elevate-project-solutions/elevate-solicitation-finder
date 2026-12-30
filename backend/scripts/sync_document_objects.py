@@ -21,6 +21,7 @@ from app.collectors.object_storage.s3 import (
 from app.config import get_settings
 from app.db.session import engine
 
+
 def run_collection(
     *,
     limit: int,

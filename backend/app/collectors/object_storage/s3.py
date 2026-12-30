@@ -140,7 +140,7 @@ class S3ObjectStorage:
         }
 
         if uploaded_version:
-            request["VersionID"] = uploaded_version
+            request["VersionId"] = uploaded_version
 
         remote = self.client.head_object(
             **request
