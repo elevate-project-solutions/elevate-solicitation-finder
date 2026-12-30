@@ -210,3 +210,96 @@ def mark_inactive_observations(
     )
 
     return result.rowcount
+
+def resolve_recovered_tasks(
+    connection,
+    *,
+    solicitation_id: int | None = None,
+) -> int:
+    rows = connection.execute(
+        text("""
+            UPDATE document_review_tasks q
+            SET
+                status = 'resolved',
+                is_current = FALSE,
+                closed_at = clock_timestamp(),
+                closed_by_user_id = NULL,
+                resolution_note =
+                    'Automatically resolved after collection recovery',
+                updated_at = clock_timestamp()
+            WHERE q.status IN ('open', 'in_review')
+                AND q.is_current = FALSE
+                AND (
+                    CAST(:solicitation_id AS BIGINT) IS NULL
+                    OR q.solicitation_id = :solicitation_id
+                )
+                AND (
+                    (
+                        q.issue_type = 'no_documents_discovered'
+                        AND EXISTS (
+                            SELECT 1
+                            FROM solicitation_documents sd
+                            WHERE sd.solicitation_id =
+                                q.solicitation_id
+                        )
+                    )
+                    
+                    OR (
+                        q.issue_type = 'discovery_failed'
+                        AND EXISTS (
+                            SELECT 1
+                            FROM solicitation_addendum_checks c
+                            WHERE c.solicitation_id =
+                                q.solicitation_id
+                                AND c.status = 'success'
+                        )
+                    )
+                    
+                    OR (
+                        q.issue_type IN (
+                            'download_blocked',
+                            'download_failed',
+                            'unsupported_document'
+                        )
+                        AND EXISTS (
+                            SELECT 1
+                            FROM document_versions dv
+                            WHERE dv.document_id = q.document_id
+                                AND dv.download_status = 'downloaded'
+                                AND dv.version_number = (
+                                    SELECT MAX(v.version_number)
+                                    FROM document_versions v
+                                    WHERE v.document_id =
+                                        q.document_id
+                                )
+                        )
+                    )
+                    
+                    OR (
+                        q.issue_type = 'addendum_refresh_failed'
+                        AND EXISTS (
+                            SELECT 1
+                            FROM addendum_document_checks c
+                            WHERE c.document_id = q.document_id
+                                AND c.status IN (
+                                    'changed',
+                                    'unchanged'
+                                )
+                        )
+                    )
+                )
+                RETURNING id
+            """),
+            {"solicitation_id": solicitation_id},
+    ).scalars().all()
+
+    for task_id in rows:
+        write_audit_log(
+            connection,
+            task_id=task_id,
+            action="document_review_auto_resolved",
+            actor_user_id=None,
+            details={"reason": "Confirmed collection recovery"},
+        )
+
+    return len(rows)
