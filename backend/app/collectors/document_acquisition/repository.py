@@ -188,7 +188,7 @@ def save_downloaded_document(
     )
 
     if result.rowcount != 1:
-        raise.RuntimeError(
+        raise RuntimeError(
             "Document version is missing or already stored"
         )
 

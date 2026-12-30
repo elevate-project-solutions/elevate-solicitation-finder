@@ -65,7 +65,7 @@ def save_esbd_attachments(
                         source_url,
                         download_status,
                         storage_key,
-                        sha256_hash,
+                        sha256_hash
                     FROM document_versions
                     WHERE document_id = %s
                     ORDER BY version_number DESC

@@ -181,7 +181,7 @@ def test_document_version_provenance(tmp_path):
 
             assert versions[0] == first_version
             assert versions[1]["download_status"] == "downloaded"
-            assert versions[1]["souce_url"] == attachement.url
+            assert versions[1]["source_url"] == attachement.url
             assert versions[1]["sha256_hash"] == (
                 hashlib.sha256(revised_content).hexdigest()
             )
@@ -191,7 +191,7 @@ def test_document_version_provenance(tmp_path):
             )
 
             assert versions[0]["storage_key"] != (
-                versions[1]["storage-key"]
+                versions[1]["storage_key"]
             )
 
             # Repeated discovery must not create version 3
