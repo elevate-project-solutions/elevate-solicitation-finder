@@ -179,3 +179,34 @@ def save_observation(
         return "reopened"
 
     return "updated"
+
+def mark_inactive_observations(
+    connection,
+    *,
+    observed_keys: list[str],
+    solicitation_id: int | None = None,
+) -> int:
+    result = connection.execute(
+        text("""
+            UPDATE document_review_tasks
+            SET
+                is_current = FALSE,
+                updated_at = clock_timestamp()
+            WHERE is_current = TRUE
+                AND NOT (
+                    issue_key = ANY(
+                        CAST(:observed_keys AS TEXT[])
+                    )
+                )
+                AND (
+                    CAST(:solicitation_id AS BIGINT) IS NULL
+                    OR solicitation_id = :solicitation_id
+                )
+        """),
+        {
+            "observed_keys": observed_keys,
+            "solicitation_id": solicitation_id,
+        },
+    )
+
+    return result.rowcount
